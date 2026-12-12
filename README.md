@@ -23,6 +23,11 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 - **Geld:** inkoopkosten voor kramen, een overzicht per maand en de winst per attractie.
 - **Onderzoek:** nieuwe attracties en kramen komen vrij met een onderzoeksbudget.
 - **Geluid:** kermismuziek en effecten (kassa, gegil, regen), aan en uit te zetten onder Park.
+- **Achtbaanstukken:** kettinglift, rem, boost, looping en kurkentrekker. De bouwer waarschuwt als de trein ergens te langzaam is.
+- **Water:** graaf meren; een pad over water wordt een brug. Nieuwe attractie: wildwaterbaan.
+- **Team:** schoonmakers, monteurs, entertainers (een beer die wachtrijen vrolijk houdt) en beveiligers tegen vandalisme.
+- **Prijzen en vuurwerk:** aan het eind van elk seizoen worden prijzen uitgereikt met een bonus. Een vuurwerkshow koop je onder Park.
+- **Opslaan en delen:** geef je park een naam, gebruik drie opslagplekken en deel je park via een code.
 - **Doel:** 200 bezoekers tegelijk en een waardering van 600 vóór eind oktober van jaar 1.
 
 Bediening: tik om te bouwen of te bekijken, sleep met het padgereedschap om paden te leggen, en schuif of zoom met twee vingers (of de muis en het scrollwiel).
