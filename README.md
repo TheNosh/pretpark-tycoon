@@ -15,7 +15,14 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 - Bezoekers krijgen honger, dorst en moeten naar de wc. Ze betalen, staan zichtbaar in de rij, worden misselijk en laten afval achter.
 - Attracties slijten en gaan kapot; monteurs repareren en onderhouden ze.
 - Stel prijzen en de entreeprijs in, neem schoonmakers en monteurs aan, sluit een lening af en start reclamecampagnes.
-- Het overzicht "Gedachten" laat gebundeld zien wat alle bezoekers vinden.
+- Het overzicht "Mening" laat gebundeld zien wat alle bezoekers vinden.
+- **Zelf achtbanen bouwen:** leg de baan tegel voor tegel (omhoog, vlak, omlaag) en sluit hem bij het station. Spanning, heftigheid en topsnelheid worden berekend.
+- **Weer en seizoenen:** zon, bewolking en regen per dag, met temperatuur. In de herfst kleuren de bomen.
+- **Dag en nacht:** 's avonds gaan de lampen, attracties en de ingang branden.
+- **Souvenirs:** ballonnen, petten en paraplu's bij regen. Met een geldautomaat kunnen bezoekers bijpinnen.
+- **Geld:** inkoopkosten voor kramen, een overzicht per maand en de winst per attractie.
+- **Onderzoek:** nieuwe attracties en kramen komen vrij met een onderzoeksbudget.
+- **Geluid:** kermismuziek en effecten (kassa, gegil, regen), aan en uit te zetten onder Park.
 - **Doel:** 200 bezoekers tegelijk en een waardering van 600 vóór eind oktober van jaar 1.
 
 Bediening: tik om te bouwen of te bekijken, sleep met het padgereedschap om paden te leggen, en schuif of zoom met twee vingers (of de muis en het scrollwiel).
