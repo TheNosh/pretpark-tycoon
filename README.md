@@ -10,10 +10,12 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 ## Hoe het werkt
 
 - Leg paden vanaf de ingang en bouw attracties en kraampjes direct naast een pad.
-- Attracties: draaimolen, reuzenrad, spookhuis, botsauto's, achtbaan.
-- Kraampjes en inrichting: patat, ijs, limonade, toilet, prullenbak, bankje, bomen.
-- Bezoekers krijgen honger, dorst en moeten naar de wc. Ze betalen, staan in de rij, worden misselijk en laten afval achter.
-- Stel prijzen en de entreeprijs in en neem schoonmakers aan.
+- Attracties: draaimolen, reuzenrad, spookhuis, botsauto's, minigolf, schommelschip, vrije val, achtbaan.
+- Kraampjes en inrichting: patat, ijs, limonade, toilet, prullenbak, bankje, fontein, bloemen, bomen.
+- Bezoekers krijgen honger, dorst en moeten naar de wc. Ze betalen, staan zichtbaar in de rij, worden misselijk en laten afval achter.
+- Attracties slijten en gaan kapot; monteurs repareren en onderhouden ze.
+- Stel prijzen en de entreeprijs in, neem schoonmakers en monteurs aan, sluit een lening af en start reclamecampagnes.
+- Het overzicht "Gedachten" laat gebundeld zien wat alle bezoekers vinden.
 - **Doel:** 200 bezoekers tegelijk en een waardering van 600 vóór eind oktober van jaar 1.
 
 Bediening: tik om te bouwen of te bekijken, sleep met het padgereedschap om paden te leggen, en schuif of zoom met twee vingers (of de muis en het scrollwiel).

@@ -70,6 +70,7 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
       <button data-sp="1" class="on" aria-label="Normaal">▶</button>
       <button data-sp="3" aria-label="Snel">▶▶</button>
     </div>
+    <button class="parkbtn" id="thBtn">Gedachten</button>
     <button class="parkbtn" id="parkBtn">Park</button>
   </div>
   <div id="toast"></div>
@@ -96,6 +97,11 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 .goal .bar{width:100%;margin-top:5px}
 .thl{margin:6px 0 4px;padding:0;list-style:none;font-size:14px}
 .thl li{padding:3px 0}
+#sheet h4{margin:14px 0 2px;font-size:16px}
+.tlist{display:grid;gap:2px;margin-top:6px}
+.trow{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.trow b{font-size:17px;color:var(--red);text-align:right}
+@media(max-width:420px){.parkbtn{padding:0 10px}.seg button{min-width:40px}}
 </style>
   <section id="sheet" hidden></section>
   <div id="banner" hidden></div>
@@ -103,7 +109,7 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 
 <style>
 #tools{display:flex;gap:6px;overflow-x:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:3px solid var(--yellow);scroll-snap-type:x proximity;scrollbar-width:thin}
-#tools button{flex:none;scroll-snap-align:start;width:76px;border:2px solid transparent;border-radius:14px;background:var(--soft);padding:4px 2px 5px;display:grid;justify-items:center;gap:1px}
+#tools button{flex:none;scroll-snap-align:start;width:86px;border:2px solid transparent;border-radius:14px;background:var(--soft);padding:4px 2px 5px;display:grid;justify-items:center;gap:1px}
 #tools button.on{border-color:var(--red);background:light-dark(#fff,#3a2f27)}
 #tools canvas{width:60px;height:44px}
 #tools span{font-size:12.5px;font-weight:600;line-height:1.1;white-space:nowrap}
@@ -124,18 +130,25 @@ const T={
  ghost:{name:'Spookhuis',w:2,h:2,cost:1200,price:3,cap:8,dur:10,exc:18,int:4,run:5,kind:'ride',top:95},
  bumper:{name:"Botsauto's",w:3,h:3,cost:1400,price:3,cap:10,dur:9,exc:20,int:5,run:6,kind:'ride',top:52},
  coaster:{name:'Achtbaan',w:4,h:4,cost:5000,price:6,cap:16,dur:11,exc:38,int:8,run:18,kind:'ride',top:88},
+ swing:{name:'Schommelschip',w:3,h:2,cost:1800,price:3,cap:12,dur:9,exc:22,int:6,run:6,kind:'ride',top:78},
+ drop:{name:'Vrije val',w:2,h:2,cost:2600,price:4,cap:8,dur:8,exc:28,int:9,run:8,kind:'ride',top:156},
+ golf:{name:'Minigolf',w:3,h:3,cost:900,price:2,cap:8,dur:14,exc:11,int:0,run:3,kind:'ride',top:26},
  fries:{name:'Patatkraam',w:1,h:1,cost:250,price:3,run:1.5,kind:'food',letter:'P',col:'#f2b632',col2:'#c98f14',top:40},
  ice:{name:'IJskraam',w:1,h:1,cost:200,price:2,run:1.5,kind:'food',letter:'IJS',col:'#f07aa6',col2:'#c9517e',top:40},
  drink:{name:'Limonade',w:1,h:1,cost:200,price:2,run:1.5,kind:'drink',letter:'L',col:'#3fb6ea',col2:'#1f8cbd',top:40},
  toilet:{name:'Toilet',w:1,h:1,cost:350,price:.5,run:2,kind:'toilet',letter:'WC',col:'#5c7cfa',col2:'#3d5ad6',top:48},
  bin:{name:'Prullenbak',w:1,h:1,cost:30,price:0,run:0,kind:'bin',top:14},
  bench:{name:'Bankje',w:1,h:1,cost:40,price:0,run:0,kind:'bench',top:14},
+ fountain:{name:'Fontein',w:1,h:1,cost:250,price:0,run:.5,kind:'deco',top:34},
+ flowers:{name:'Bloemen',w:1,h:1,cost:60,price:0,run:0,kind:'deco',top:12},
  tree:{name:'Boom',cost:15,top:50},
  bulldoze:{name:'Slopen',cost:0},
 };
-const TOOLS=['look','path','carousel','wheel','ghost','bumper','coaster','fries','ice','drink','toilet','bin','bench','tree','bulldoze'];
+const TOOLS=['look','path','carousel','wheel','ghost','bumper','golf','swing','drop','coaster','fries','ice','drink','toilet','bin','bench','fountain','flowers','tree','bulldoze'];
 const PAINT=new Set(['path','tree','bulldoze']);
-const KIND={ride:'Attractie',food:'Eetkraam',drink:'Drinkkraam',toilet:'Voorziening',bin:'Inrichting',bench:'Inrichting'};
+const KIND={ride:'Attractie',food:'Eetkraam',drink:'Drinkkraam',toilet:'Voorziening',bin:'Inrichting',bench:'Inrichting',deco:'Decoratie'};
+const FREE=new Set(['bin','bench','deco']);
+const CAMP={park:{name:'Reclame voor het park',cost:1500,days:14,info:'meer bezoekers'},free:{name:'Gratis entree',cost:600,days:14,info:'veel meer bezoekers, geen entreegeld'},food:{name:'Actie eten en drinken',cost:400,days:14,info:'bezoekers kopen sneller iets'}};
 const NAMES=['Sanne','Daan','Emma','Bram','Lotte','Joris','Fleur','Thijs','Noor','Sem','Julia','Luuk','Anouk','Ruben','Iris','Tim','Eva','Jesse','Mila','Kees','Femke','Bas','Roos','Gijs','Lieke','Niels','Mees','Ilse','Wout','Fenna','Jan','Mirthe','Stijn','Tess'];
 const SHIRTS=['#e23b2e','#2d7dd2','#f2b632','#7bd15b','#b28cff','#ff8f3a','#ffffff','#17a2a2','#ff6fa5'];
 const PANTS=['#2b3a55','#3b3b3b','#5a4632','#1f4e79'];
@@ -157,20 +170,20 @@ const hash=(x,y)=>(((x+1)*73856093)^((y+1)*19349663))>>>0;
 
 function fresh(){
   const tiles=[];for(let i=0;i<N*N;i++)tiles.push({p:0,b:-1,t:0,l:0});
-  S={tiles,blds:[],nid:1,money:12000,fee:8,day:1,month:0,year:1,clock:0,total:0,staff:0,dInc:0,yInc:0,yCost:0,goal:0};
+  S={tiles,blds:[],nid:1,money:12000,fee:8,day:1,month:0,year:1,clock:0,total:0,staff:0,mech:0,loan:0,camp:{park:0,free:0,food:0},dInc:0,yInc:0,yCost:0,goal:0};
   for(let y=N-1;y>=N-8;y--)tile(ENT.x,y).p=1;
   for(let x=ENT.x-4;x<=ENT.x+4;x++)tile(x,N-8).p=1;
   for(let i=0;i<110;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;const t=tile(x,y);if(!t.p&&Math.abs(x-ENT.x)>1)t.t=1}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,blds:S.blds.map(b=>({id:b.id,type:b.type,x:b.x,y:b.y,price:b.price,name:b.name,count:b.count,inc:b.inc}))}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tiles&&s.tiles.length===N*N&&Array.isArray(s.blds)){S=s;S.blds.forEach(b=>Object.assign(b,{queue:[],riders:[],run:false,timer:0,anim:R(10)}));return true}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,blds:S.blds.map(b=>({id:b.id,type:b.type,x:b.x,y:b.y,price:b.price,name:b.name,count:b.count,inc:b.inc,rel:b.rel,broken:b.broken}))}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tiles&&s.tiles.length===N*N&&Array.isArray(s.blds)){S=s;S.mech=S.mech||0;S.loan=S.loan||0;S.camp=Object.assign({park:0,free:0,food:0},S.camp||{});S.blds=S.blds.filter(b=>T[b.type]);S.blds.forEach(b=>{Object.assign(b,{queue:[],riders:[],run:false,timer:0,anim:R(10),claim:0});if(b.rel==null)b.rel=100});return true}}catch(e){}return false}
 function rebuild(){
   byId=new Map(S.blds.map(b=>[b.id,b]));
   adj=Array.from({length:N*N},()=>[]);
-  for(const b of S.blds){const d=T[b.type];
+  for(const b of S.blds){const d=T[b.type];b.adjT=[];
     for(let yy=b.y-1;yy<=b.y+d.h;yy++)for(let xx=b.x-1;xx<=b.x+d.w;xx++){
       if(!inb(xx,yy))continue;const ox=xx<b.x||xx>=b.x+d.w,oy=yy<b.y||yy>=b.y+d.h;
-      if(ox!==oy)adj[yy*N+xx].push(b.id)}}
+      if(ox!==oy){adj[yy*N+xx].push(b.id);b.adjT.push(yy*N+xx)}}}
 }
 const adjB=(x,y)=>adj[y*N+x].map(id=>byId.get(id));
 
@@ -194,13 +207,14 @@ function spawn(){
   const g={id:++gid,name:pick(NAMES)+' '+String.fromCharCode(65+R(26)|0)+'.',x:ENT.x,y:ENT.y,nx:ENT.x,ny:ENT.y,px:ENT.x,py:ENT.y,t:1,ox:R(.44)-.22,oy:R(.44)-.22,
     sp:.9+R(.5),state:'walk',hap:68+R(22),hun:R(40),thi:R(40),wc:R(30),en:80+R(20),nau:0,money:25+R(55),pref:2+R(8),
     shirt:pick(SHIRTS),pants:pick(PANTS),skin:pick(SKIN),carry:0,carryT:0,goal:null,want:null,ridden:{},time:0,stay:260+R(320),th:[],wait:0,vomit:0,leaving:false};
-  g.money-=S.fee;S.money+=S.fee;S.dInc+=S.fee;S.total++;G.push(g);
+  if(!S.camp.free){g.money-=S.fee;S.money+=S.fee;S.dInc+=S.fee}S.total++;G.push(g);
 }
 function pay(g,b){g.money-=b.price;S.money+=b.price;S.dInc+=b.price;b.inc+=b.price}
 function tryUse(g,b){
-  const d=T[b.type];
+  const d=T[b.type],hl=S.camp.food?30:45;
   switch(d.kind){
   case 'ride':{
+    if(b.broken){if(g.want==='ride'&&Math.random()<.4){think(g,b.name+' is kapot, jammer!');g.want=null}return false}
     if((g.ridden[b.id]||0)>=2||g.en<20||g.nau>40)return false;
     if(g.want!=='ride'&&Math.random()>.55)return false;
     if(d.int>g.pref+2){if(Math.random()<.35)think(g,b.name+' ziet er veel te eng uit!');return false}
@@ -209,12 +223,12 @@ function tryUse(g,b){
     if(b.queue.length>=d.cap*3){think(g,'De rij voor '+b.name+' is veel te lang');return false}
     pay(g,b);g.state='queue';g.wait=0;b.queue.push(g);g.ridden[b.id]=(g.ridden[b.id]||0)+1;g.want=null;g.goal=null;return true}
   case 'food':
-    if(g.hun<45||g.money<b.price)return false;
+    if(g.hun<hl||g.money<b.price)return false;
     if(b.price>d.price*2.2){think(g,'Het eten bij '+b.name+' is te duur!');return false}
     pay(g,b);g.hun=0;g.hap+=6;g.carry=1;g.carryT=0;g.state='stall';g.wait=1.2;g.want=null;g.goal=null;
     think(g,pick(['Mmm, lekker!','Dat smaakte goed','Precies wat ik nodig had']));return true;
   case 'drink':
-    if(g.thi<45||g.money<b.price)return false;
+    if(g.thi<hl||g.money<b.price)return false;
     if(b.price>d.price*2.2){think(g,'Drinken is hier veel te duur!');return false}
     pay(g,b);g.thi=0;g.wc+=25;g.hap+=4;g.carry=1;g.carryT=0;g.state='stall';g.wait=1;g.want=null;g.goal=null;return true;
   case 'toilet':
@@ -222,6 +236,7 @@ function tryUse(g,b){
     pay(g,b);g.wc=0;g.hap+=4;g.state='stall';g.wait=2;g.want=null;g.goal=null;think(g,'Hè, dat lucht op');return true;
   case 'bin':if(g.carry){g.carry=0;if(g.want==='bin'){g.want=null;g.goal=null}}return false;
   case 'bench':if(g.en>45)return false;g.state='sit';g.wait=6;g.want=null;g.goal=null;return true;
+  case 'deco':if(Math.random()<.3){g.hap=Math.min(100,g.hap+2);if(Math.random()<.25)think(g,b.type==='fountain'?'Wat een mooie fontein!':'Wat staan die bloemen hier mooi')}return false;
   }
   return false;
 }
@@ -241,9 +256,10 @@ function arrive(g){
   if(g.leaving){if(!g.goal||!g.goal.length)g.goal=bfs(g.x,g.y,(x,y)=>x===ENT.x&&y===ENT.y)}
   else if(!g.goal){
     let k=null;
-    if(g.wc>70)k='toilet';else if(g.thi>70&&g.money>=2)k='drink';else if(g.hun>70&&g.money>=2)k='food';else if(g.carry&&g.carryT>4)k='bin';else if(g.en<30)k='bench';
+    const nl=S.camp.food?55:70;
+    if(g.wc>70)k='toilet';else if(g.thi>nl&&g.money>=2)k='drink';else if(g.hun>nl&&g.money>=2)k='food';else if(g.carry&&g.carryT>4)k='bin';else if(g.en<30)k='bench';
     if(k){g.want=k;g.goal=bfs(g.x,g.y,(x,y)=>adj[y*N+x].some(id=>T[byId.get(id).type].kind===k));if(!g.goal&&Math.random()<.35){think(g,MISS[k]);if(k!=='bin')g.hap-=2}}
-    else if(Math.random()<.22){g.want='ride';g.goal=bfs(g.x,g.y,(x,y)=>adj[y*N+x].some(id=>{const b=byId.get(id);return T[b.type].kind==='ride'&&!g.ridden[id]}))}
+    else if(Math.random()<.22){g.want='ride';g.goal=bfs(g.x,g.y,(x,y)=>adj[y*N+x].some(id=>{const b=byId.get(id);return T[b.type].kind==='ride'&&!b.broken&&!g.ridden[id]}))}
   }
   let n=null;
   if(g.goal&&g.goal.length){const k=g.goal.shift(),x=k%N,y=(k/N)|0;if(S.tiles[k].p&&Math.abs(x-g.x)+Math.abs(y-g.y)===1)n=[x,y];else g.goal=null}
@@ -272,25 +288,41 @@ function upGuest(g,dt){
 function release(g){g.state='walk';g.t=0;g.nx=g.x;g.ny=g.y}
 function upBld(b,dt){
   const d=T[b.type];
-  b.anim+=dt*(b.run?1:(b.type==='ghost'||b.type==='bumper'?.3:0));
+  b.anim+=dt*(b.run?1:(d.kind==='deco'?1:b.type==='ghost'||b.type==='bumper'?.3:0));
   if(d.kind!=='ride')return;
+  if(b.broken){b.timer=0;return}
   if(b.run){b.timer+=dt;if(b.timer>=d.dur){
       for(const g of b.riders){release(g);g.hap=Math.min(100,g.hap+d.exc*.9);g.en-=4;g.nau+=d.int*7;if(g.nau>65&&Math.random()<.5)g.vomit=3+R(5);if(Math.random()<.5)think(g,pick(RIDEOK).replace('{r}',b.name))}
-      b.count+=b.riders.length;b.riders=[];b.run=false;b.timer=0}}
+      b.count+=b.riders.length;b.riders=[];b.run=false;b.timer=0;
+      b.rel=Math.max(10,b.rel-(.6+R(.8)));if(Math.random()<(100-b.rel)/260)breakdown(b);return}}
   else if(b.queue.length){b.timer+=dt;if(b.timer>3||b.queue.length>=d.cap){b.riders=b.queue.splice(0,d.cap);b.riders.forEach(g=>g.state='ride');b.run=true;b.timer=0}}
   else b.timer=0;
   for(let i=b.queue.length-1;i>=0;i--){const g=b.queue[i];if(g.wait>40){b.queue.splice(i,1);release(g);g.hap-=12;think(g,'Ik sta al eeuwen in de rij voor '+b.name)}}
 }
 
 /* ---------- staff ---------- */
-function spawnStaff(){ST.push({x:ENT.x,y:ENT.y,nx:ENT.x,ny:ENT.y,px:ENT.x,py:ENT.y,t:1,sw:0,goal:null})}
+function breakdown(b){b.broken=true;b.claim=0;
+  for(const g of b.queue){release(g);g.hap-=6;think(g,b.name+' is kapot!')}b.queue=[];
+  toast(b.name+' is kapot'+(S.mech?' · monteur is onderweg':' · neem een monteur aan'))}
+let sid=0;
+function spawnStaff(kind){ST.push({id:++sid,kind:kind||'clean',x:ENT.x,y:ENT.y,nx:ENT.x,ny:ENT.y,px:ENT.x,py:ENT.y,t:1,sw:0,goal:null,fix:null})}
+function fireStaff(kind){const i=ST.map(s=>s.kind).lastIndexOf(kind);if(i<0)return;const s=ST[i];ST.splice(i,1);for(const b of S.blds)if(b.claim===s.id)b.claim=0}
 function upStaff(s,dt){
-  if(s.sw>0){s.sw-=dt;if(s.sw<=0)tile(s.x,s.y).l=0;return}
-  s.t+=dt*1.1;if(s.t<1)return;
+  if(s.sw>0){s.sw-=dt;if(s.sw<=0){
+    if(s.kind==='clean')tile(s.x,s.y).l=0;
+    else if(s.fix){const b=s.fix;if(b.broken){b.broken=false;b.rel=Math.min(100,b.rel+30);toast(b.name+' is weer gerepareerd')}else b.rel=Math.min(100,b.rel+10);b.claim=0;s.fix=null}}return}
+  s.t+=dt*(s.kind==='mech'&&s.goal?1.5:1.1);if(s.t<1)return;
   s.x=s.nx;s.y=s.ny;s.t=0;
   if(!tile(s.x,s.y).p){s.x=s.nx=ENT.x;s.y=s.ny=ENT.y}
-  if(tile(s.x,s.y).l>0){s.sw=1.2;return}
-  if(!s.goal&&Math.random()<.35)s.goal=bfs(s.x,s.y,(x,y)=>tile(x,y).l>0);
+  if(s.kind==='mech'){
+    for(const b of adjB(s.x,s.y)){if(T[b.type].kind!=='ride')continue;
+      if(b.broken){s.sw=4;s.fix=b;b.claim=s.id;s.goal=null;return}
+      if(b.rel<80&&!b.run&&Math.random()<.5){s.sw=2;s.fix=b;return}}
+    if(!s.goal){const br=S.blds.find(b=>b.broken&&b.ok&&(!b.claim||b.claim===s.id));if(br){br.claim=s.id;s.goal=bfs(s.x,s.y,(x,y)=>adj[y*N+x].includes(br.id))}}
+  }else{
+    if(tile(s.x,s.y).l>0){s.sw=1.2;return}
+    if(!s.goal&&Math.random()<.35)s.goal=bfs(s.x,s.y,(x,y)=>tile(x,y).l>0);
+  }
   let n=null;
   if(s.goal&&s.goal.length){const k=s.goal.shift();if(S.tiles[k].p)n=[k%N,(k/N)|0];else s.goal=null}
   if(s.goal&&!s.goal.length)s.goal=null;
@@ -306,15 +338,22 @@ function perSecond(){
   const kinds=new Set(S.blds.filter(b=>b.ok).map(b=>T[b.type].kind));
   let litter=0;for(const t of S.tiles)litter+=t.l;
   const avg=G.length?G.reduce((a,g)=>a+g.hap,0)/G.length:60;
-  rating=Math.round(clamp(180+avg*5+Math.min(rides,10)*22+(kinds.has('food')?30:0)+(kinds.has('drink')?30:0)+(kinds.has('toilet')?30:0)-Math.min(300,litter*1.5)-(!kinds.has('toilet')&&G.length>25?80:0),0,999));
-  const fair=4+rides*1.3,feeF=clamp(1-(S.fee-fair)/(fair+6),.05,1.3);
-  const p=(rides?.12+.12*Math.min(rides,10):.04)*(rating/600)*feeF;
+  const broken=S.blds.filter(b=>b.broken).length,deco=S.blds.filter(b=>T[b.type].kind==='deco').length;
+  rating=Math.round(clamp(180+avg*5+Math.min(rides,10)*22+(kinds.has('food')?30:0)+(kinds.has('drink')?30:0)+(kinds.has('toilet')?30:0)+Math.min(deco,20)*3-broken*25-Math.min(300,litter*1.5)-(!kinds.has('toilet')&&G.length>25?80:0),0,999));
+  const fair=4+rides*1.3,feeF=S.camp.free?1.3:clamp(1-(S.fee-fair)/(fair+6),.05,1.3);
+  const p=(rides?.12+.12*Math.min(rides,10):.04)*(rating/600)*feeF*(S.camp.park?1.6:1)*(S.camp.free?1.8:1);
+  for(const b of S.blds){if(!b.queue||!b.queue.length){b.qt=null;continue}
+    const seen=new Set(),q=b.adjT.filter(k=>S.tiles[k].p);q.forEach(k=>seen.add(k));
+    for(let i=0;i<q.length&&q.length<10;i++){const c=q[i],x=c%N,y=(c/N)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ny*N+nx;if(seen.has(k)||!S.tiles[k].p)continue;seen.add(k);q.push(k)}}
+    b.qt=q}
   spawnAcc+=p;while(spawnAcc>=1){spawnAcc-=1;if(G.length<480)spawn()}
   if(!S.goal&&S.year===1&&G.length>=200&&rating>=600){S.goal=1;banner('Doel gehaald!','Je park trekt '+G.length+' bezoekers met een waardering van '+rating+'. Speel gerust verder.');save()}
 }
 function newDay(){
-  let cost=S.staff*12;for(const b of S.blds)cost+=T[b.type].run||0;
+  let cost=S.staff*12+S.mech*15;for(const b of S.blds)cost+=T[b.type].run||0;
+  if(S.day===30&&S.loan>0)cost+=Math.round(S.loan*.01);
   S.money-=cost;S.yInc=S.dInc;S.yCost=cost;S.dInc=0;S.day++;
+  for(const k in S.camp)if(S.camp[k]>0&&--S.camp[k]===0)toast('Campagne afgelopen: '+CAMP[k].name);
   if(S.day>30){S.day=1;S.month++;if(S.month>7){S.month=0;S.year++;if(!S.goal){S.goal=-1;banner('Seizoen voorbij','Het doel van 200 bezoekers met waardering 600 is niet gehaald. Je kunt gewoon verder bouwen.')}}}
   save();
 }
@@ -407,9 +446,41 @@ function dGate(c){const{x,y}=ENT;box(c,x-.38,y+.32,.3,.3,0,54,'#f1e4c8','#d8c7a3
 function dPerson(c,u,v,shirt,pants,skin,st,sit,staff){const[sx,sy]=P(u,v);ell(c,sx,sy,4,2,'rgba(0,0,0,.2)');
   c.strokeStyle=pants;c.lineWidth=1.8;if(!sit){line(c,sx-1.2,sy-6,sx-1.2+st,sy);line(c,sx+1.2,sy-6,sx+1.2-st,sy)}
   const by=sit?sy-9:sy-13;c.fillStyle=shirt;c.fillRect(sx-3,by,6,7);ell(c,sx,by-2.8,2.8,2.8,skin);
-  if(staff){c.fillStyle='#1f6f37';c.fillRect(sx-3,by-6,6,2);c.strokeStyle='#8a6a3a';c.lineWidth=1.2;line(c,sx+4,by,sx+7,sy+1)}
+  if(staff==='mech'){c.fillStyle='#24406b';c.fillRect(sx-3,by-6,6,2);c.strokeStyle='#9aa5b1';c.lineWidth=1.6;line(c,sx+3,by+3,sx+7,by)}
+  else if(staff){c.fillStyle='#1f6f37';c.fillRect(sx-3,by-6,6,2);c.strokeStyle='#8a6a3a';c.lineWidth=1.2;line(c,sx+4,by,sx+7,sy+1)}
   return[sx,sy]}
-const DRAW={carousel:dCarousel,wheel:dWheel,ghost:dGhost,bumper:dBumper,coaster:dCoaster,fries:dStall,ice:dStall,drink:dStall,toilet:dStall,bin:dBin,bench:dBench};
+function dSwing(c,b){const{x,y}=b;box(c,x+.1,y+.1,2.8,1.8,0,3,'#d9cfbd','#b3a891','#9f957f');
+  const pv=P(x+1.5,y+1,64),th=b.run?Math.sin(b.anim*2.2)*Math.min(1,b.timer/2)*1.1:0,ex=[.894,.447];
+  const legs=u=>{c.strokeStyle='#4b5966';c.lineWidth=3.5;c.lineCap='round';const t=P(u,y+1,64);for(const v of[y+.25,y+1.75]){const g=P(u,v,3);line(c,g[0],g[1],t[0],t[1])}};
+  legs(x+.35);
+  const dn=[Math.sin(th)*ex[0],Math.sin(th)*ex[1]+Math.cos(th)],pp=[Math.cos(th)*ex[0],Math.cos(th)*ex[1]-Math.sin(th)];
+  const cx=pv[0]+dn[0]*46,cy=pv[1]+dn[1]*46,pt=(a,b)=>[cx+pp[0]*a+dn[0]*b,cy+pp[1]*a+dn[1]*b];
+  c.strokeStyle='#8a97a3';c.lineWidth=2;for(const a of[-22,22]){const e=pt(a,0);line(c,pv[0],pv[1],e[0],e[1])}
+  poly(c,[pt(-38,-2),pt(38,-2),pt(26,13),pt(-26,13)],'#8a4b23');poly(c,[pt(-36,-2),pt(36,-2),pt(33,3),pt(-33,3)],'#e23b2e');
+  if(b.run)for(let i=-3;i<=3;i++){const h=pt(i*8,-5);ell(c,h[0],h[1],2.2,2.2,i%2?'#f1c9a5':'#a8714a')}
+  poly(c,[pt(36,-2),pt(44,-14),pt(40,-2)],'#ffc531');
+  c.strokeStyle='#5d6d7c';c.lineWidth=3;const a1=P(x+.35,y+1,64),a2=P(x+2.65,y+1,64);line(c,a1[0],a1[1],a2[0],a2[1]);
+  legs(x+2.65);c.lineCap='butt'}
+function dDrop(c,b){const{x,y}=b;box(c,x+.2,y+.2,1.6,1.6,0,4,'#d4ccbb','#a69e90','#8f887c');
+  const t=b.run?b.timer/T.drop.dur:0,z=!b.run?12:t<.55?12+128*(t/.55):t<.7?140:Math.max(12,140-128*Math.sqrt((t-.7)/.3));
+  const[cx,cy]=P(x+1,y+1,0),rz=cy-z;
+  c.fillStyle='#e8a33a';c.beginPath();c.ellipse(cx,rz,22,11,0,Math.PI,0);c.lineTo(cx+22,rz+5);c.ellipse(cx,rz+5,22,11,0,0,Math.PI,true);c.closePath();c.fill();
+  box(c,x+.85,y+.85,.3,.3,0,150,'#e3e7ec','#b9c2cc','#9aa5b1');box(c,x+.78,y+.78,.44,.44,150,160,'#e23b2e','#c22f24','#a8281f');
+  c.fillStyle='#ffc531';c.beginPath();c.ellipse(cx,rz+5,22,11,0,0,Math.PI);c.lineTo(cx-22,rz);c.ellipse(cx,rz,22,11,0,Math.PI,0,true);c.closePath();c.fill();
+  for(let i=0;i<5;i++){const a=.35+i*.6,sx=cx+Math.cos(a)*20,sy=rz+Math.sin(a)*10;c.fillStyle='#22190f';c.fillRect(sx-2,sy-1,4,6);if(b.run)ell(c,sx,sy-3,2.2,2.2,i%2?'#f1c9a5':'#d9a477')}}
+function dGolf(c,b){const{x,y}=b;box(c,x+.08,y+.08,2.84,2.84,0,3,'#3e9b52','#6b4a2a','#5a3e22');
+  for(const v of[.6,1.5,2.4]){poly(c,[P(x+.3,y+v-.22,3),P(x+2.7,y+v-.22,3),P(x+2.7,y+v+.22,3),P(x+.3,y+v+.22,3)],'#82d66d','#2f7a3f');
+    const[hx,hy]=P(x+2.45,y+v,3);ell(c,hx,hy,3,1.6,'#1d2a1d');c.strokeStyle='#eee';c.lineWidth=1;line(c,hx,hy,hx,hy-14);poly(c,[[hx,hy-14],[hx+7,hy-11],[hx,hy-8]],'#e23b2e')}
+  box(c,x+1.2,y+1.35,.3,.3,3,20,'#f1e4c8','#d8c7a3','#c4b18b');const[mx,my]=P(x+1.35,y+1.65,17);c.strokeStyle='#7a4e2c';c.lineWidth=2;
+  for(let i=0;i<4;i++){const a=b.anim*1.5+i*Math.PI/2;line(c,mx,my,mx+Math.cos(a)*10,my+Math.sin(a)*10)}
+  const[bx,by]=P(x+.6+((b.anim*.15)%1)*1.8,y+1.5,4);ell(c,bx,by,1.6,1.6,'#fff')}
+function dFountain(c,b){const[cx,cy]=P(b.x+.5,b.y+.5);ell(c,cx,cy+2,20,10,'#9aa3ad');ell(c,cx,cy,18,9,'#c9d1d9');ell(c,cx,cy,14,7,'#4fb4e8');
+  c.fillStyle='#c9d1d9';c.fillRect(cx-2,cy-14,4,14);ell(c,cx,cy-14,6,3,'#9aa3ad');
+  c.strokeStyle='rgba(225,245,255,.9)';c.lineWidth=1.4;for(let i=0;i<6;i++){const a=i*Math.PI/3+b.anim*.3,h=10+Math.sin(b.anim*4+i)*2;c.beginPath();c.moveTo(cx,cy-16);c.quadraticCurveTo(cx+Math.cos(a)*7,cy-16-h,cx+Math.cos(a)*12,cy+Math.sin(a)*5);c.stroke()}
+  c.beginPath();c.moveTo(cx,cy-16);c.lineTo(cx,cy-30-Math.sin(b.anim*5)*3);c.stroke()}
+function dFlowers(c,b){const{x,y}=b;box(c,x+.12,y+.12,.76,.76,0,4,'#6b4a2a','#5a3e22','#4a321b');const h=hash(x,y),cols=['#ff5d73','#ffc531','#b28cff','#fff','#ff8f3a'];
+  for(let i=0;i<9;i++){const[sx,sy]=P(x+.25+(i%3)*.25,y+.25+((i/3)|0)*.25,6);ell(c,sx,sy+1,2.6,1.6,'#2f7d32');ell(c,sx,sy-1,2.2,2.2,cols[(h>>i)%5])}}
+const DRAW={swing:dSwing,drop:dDrop,golf:dGolf,fountain:dFountain,flowers:dFlowers,carousel:dCarousel,wheel:dWheel,ghost:dGhost,bumper:dBumper,coaster:dCoaster,fries:dStall,ice:dStall,drink:dStall,toilet:dStall,bin:dBin,bench:dBench};
 
 function bubble(c,sx,sy,txt,bg,fg){c.font='700 10px Fredoka,system-ui,sans-serif';const w=Math.max(16,c.measureText(txt).width+10);c.fillStyle=bg;c.beginPath();c.roundRect(sx-w/2,sy-8,w,16,8);c.fill();c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,sx,sy+.5)}
 function canPlace(type,ox,oy){const d=T[type];for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){if(!inb(x,y))return false;const t=tile(x,y);if(t.p||t.b>=0||(x===ENT.x&&y>=N-2))return false}return true}
@@ -430,13 +501,15 @@ function draw(){
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(tile(x,y).t)L.push([x+y+1,()=>dTree(ctx,x,y)]);
   for(const b of S.blds){const d=T[b.type];L.push([b.x+b.y+(d.w+d.h)/2,()=>{DRAW[b.type](ctx,b);
     const[sx,sy]=P(b.x+d.w/2,b.y+d.h/2,d.top+6);
-    if(!b.ok&&d.kind!=='bin'&&d.kind!=='bench')bubble(ctx,sx,sy,'!','#e23b2e','#fff');else if(b.queue&&b.queue.length)bubble(ctx,sx,sy,String(b.queue.length),'#fff','#22190f')}])}
+    if(!b.ok&&!FREE.has(d.kind))bubble(ctx,sx,sy,'!','#e23b2e','#fff');else if(b.broken)bubble(ctx,sx,sy,'kapot','#ff8f1f','#fff');else if(b.queue&&b.queue.length)bubble(ctx,sx,sy,String(b.queue.length),'#fff','#22190f')}]);
+    if(b.queue&&b.queue.length&&b.qt&&b.qt.length)b.queue.forEach((g,i)=>{const k=b.qt[Math.min(b.qt.length-1,(i/9)|0)],s=i%9,u=k%N+.2+(s%3)*.3,v=((k/N)|0)+.2+((s/3)|0)*.3;
+      L.push([u+v,()=>dPerson(ctx,u,v,g.shirt,g.pants,g.skin,0,false)])})}
   L.push([ENT.x+ENT.y+1.6,()=>dGate(ctx)]);
   for(const g of G){if(g.state==='queue'||g.state==='ride')continue;const u=g.x+(g.nx-g.x)*g.t+.5+g.ox,v=g.y+(g.ny-g.y)*g.t+.5+g.oy;
     L.push([u+v,()=>{const mv=g.state==='walk'&&(g.nx!==g.x||g.ny!==g.y);const[sx,sy]=dPerson(ctx,u,v,g.shirt,g.pants,g.skin,mv?Math.sin(g.t*Math.PI*4)*2:0,g.state==='sit');
       if(sel&&sel.g===g){ctx.strokeStyle='#ffc531';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,8,4,0,0,7);ctx.stroke()}
       if(g.carry){ctx.fillStyle='#f2b632';ctx.fillRect(sx+3,sy-11,2.5,3)}}])}
-  for(const s of ST){const u=s.x+(s.nx-s.x)*s.t+.5,v=s.y+(s.ny-s.y)*s.t+.5;L.push([u+v,()=>dPerson(ctx,u,v,'#2f9a4c','#25303f','#e8b88f',s.sw>0?Math.sin(realT*20)*2:Math.sin(s.t*Math.PI*4)*2,false,true)])}
+  for(const s of ST){const u=s.x+(s.nx-s.x)*s.t+.5,v=s.y+(s.ny-s.y)*s.t+.5,m=s.kind==='mech';L.push([u+v,()=>dPerson(ctx,u,v,m?'#f08a1e':'#2f9a4c','#25303f','#e8b88f',s.sw>0?Math.sin(realT*20)*2:Math.sin(s.t*Math.PI*4)*2,false,s.kind)])}
   L.sort((a,b)=>a[0]-b[0]);for(const[,f]of L)f();
 }
 
@@ -464,27 +537,42 @@ document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.clo
 function updHeader(){const m=$('sMoney');m.textContent=eur0.format(S.money);m.classList.toggle('neg',S.money<0);$('sGuests').textContent=G.length+' bezoekers';$('sRate').textContent='★ '+rating;$('sDate').textContent=S.day+' '+MONTHS[S.month]+' · jaar '+S.year}
 
 function closeSheet(){sel=null;sheet.hidden=true}
-function openB(b){sel={b};const d=T[b.type];const priced=d.kind!=='bin'&&d.kind!=='bench';
+function openB(b){sel={b};const d=T[b.type];const priced=!FREE.has(d.kind);
   sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><h3></h3><p class="sub">${KIND[d.kind]}</p>${priced?'<div class="row"><span>Prijs</span><div class="step"><button data-act="p-" aria-label="Goedkoper">−</button><b id="pv"></b><button data-act="p+" aria-label="Duurder">+</button></div></div>':''}<div class="live"></div><div class="btns"><button class="btn red" data-act="demo">Slopen (+${eur0.format(Math.round(d.cost/2))})</button></div>`;
   sheet.querySelector('h3').textContent=b.name;sheet.hidden=false;live()}
 function openG(g){sel={g};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3></h3><p class="sub">Bezoeker</p><div class="live"></div>';sheet.querySelector('h3').textContent=g.name;sheet.hidden=false;live()}
-function openPark(){sel={park:1};sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Jouw pretpark</h3><p class="sub">Beheer en doel</p>
- <div class="row"><span>Entreeprijs</span><div class="step"><button data-act="f-" aria-label="Lager">−</button><b id="fv"></b><button data-act="f+" aria-label="Hoger">+</button></div></div>
- <div class="row"><span>Schoonmakers<br><small>€ 300 · € 12 per dag</small></span><div class="step"><button data-act="s-" aria-label="Ontslaan">−</button><b id="sv"></b><button data-act="s+" aria-label="Aannemen">+</button></div></div>
+function openThoughts(){sel={th:1};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Wat vinden bezoekers?</h3><p class="sub">De laatste gedachte van iedereen in het park, gebundeld</p><div class="live"></div>';sheet.hidden=false;live()}
+const stepRow=(lbl,sub,m,p,id)=>`<div class="row"><span>${lbl}${sub?'<br><small>'+sub+'</small>':''}</span><div class="step"><button data-act="${m}" aria-label="Minder">−</button><b id="${id}"></b><button data-act="${p}" aria-label="Meer">+</button></div></div>`;
+function openPark(){sel={park:1};sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Jouw pretpark</h3><p class="sub">Beheer, geld en doel</p>
  <div class="live"></div>
- <p class="help">Leg paden vanaf de ingang en bouw attracties en kraampjes direct naast een pad. Een rood uitroepteken betekent dat bezoekers er niet bij kunnen. Zet prullenbakken en bankjes neer en neem schoonmakers aan tegen afval. Te hoge prijzen schrikken bezoekers af; te heftige ritten maken ze misselijk.</p>
+ <h4>Prijzen en personeel</h4>
+ ${stepRow('Entreeprijs','','f-','f+','fv')}
+ ${stepRow('Schoonmakers','€ 300 · € 12 per dag · ruimen afval op','s-','s+','sv')}
+ ${stepRow('Monteurs','€ 400 · € 15 per dag · repareren attracties','m-','m+','mv')}
+ <h4>Lening</h4>
+ ${stepRow('Geleend','stappen van € 5.000 · max € 30.000 · 1% rente per maand','l-','l+','lv')}
+ <h4>Reclamecampagnes</h4>
+ ${Object.entries(CAMP).map(([k,c])=>`<div class="row"><span>${c.name}<br><small>${c.days} dagen · ${c.info}</small></span><button class="btn" data-act="c-${k}" id="cb-${k}"></button></div>`).join('')}
+ <p class="help">Leg paden vanaf de ingang en bouw attracties en kraampjes direct naast een pad. Een rood uitroepteken betekent dat bezoekers er niet bij kunnen. Attracties slijten en gaan soms kapot: monteurs repareren en onderhouden ze. Bloemen en fonteinen maken bezoekers blij. Te hoge prijzen schrikken bezoekers af; te heftige ritten maken ze misselijk.</p>
  <div class="btns" id="nw"><button class="btn" data-act="new">Nieuw park beginnen</button></div>`;sheet.hidden=false;live()}
 function bars(rows){return rows.map(([l,v,c])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div></div>`).join('')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function live(){if(!sel)return;const el=sheet.querySelector('.live');if(!el)return;
   if(sel.b){const b=sel.b,d=T[b.type];const pv=$('pv');if(pv)pv.textContent=fmt(b.price);
-    let h='';if(!b.ok&&d.kind!=='bin'&&d.kind!=='bench')h+='<div class="warn">Niet bereikbaar: leg een pad vanaf de ingang tot naast dit gebouw.</div>';
-    if(d.kind==='ride')h+=`<div class="row"><span>Status</span><b>${b.run?'Draait':'Wacht op bezoekers'}</b></div><div class="row"><span>Wachtrij</span><b>${b.queue.length}</b></div><div class="row"><span>Ritten totaal</span><b>${b.count}</b></div><div class="row"><span>Spanning · heftigheid</span><b>${d.exc} · ${d.int}/10</b></div><div class="row"><span>Eerlijke prijs</span><b>tot ${fmt(Math.round((d.exc/4.5*1.6+.5)*2)/2)}</b></div>`;
-    if(d.kind!=='bin'&&d.kind!=='bench')h+=`<div class="row"><span>Opbrengst totaal</span><b>${fmt(b.inc)}</b></div>`;
+    let h='';if(!b.ok&&!FREE.has(d.kind))h+='<div class="warn">Niet bereikbaar: leg een pad vanaf de ingang tot naast dit gebouw.</div>';
+    if(b.broken)h+=`<div class="warn">Kapot! ${S.mech?'Een monteur is onderweg.':'Neem een monteur aan via Park.'}</div>`;
+    if(d.kind==='ride')h+=`<div class="row"><span>Status</span><b>${b.broken?'Kapot':b.run?'Draait':'Wacht op bezoekers'}</b></div><div class="row"><span>Betrouwbaarheid</span><b>${Math.round(b.rel)}%</b></div><div class="row"><span>Wachtrij</span><b>${b.queue.length}</b></div><div class="row"><span>Ritten totaal</span><b>${b.count}</b></div><div class="row"><span>Spanning · heftigheid</span><b>${d.exc} · ${d.int}/10</b></div><div class="row"><span>Eerlijke prijs</span><b>tot ${fmt(Math.round((d.exc/4.5*1.6+.5)*2)/2)}</b></div>`;
+    if(!FREE.has(d.kind))h+=`<div class="row"><span>Opbrengst totaal</span><b>${fmt(b.inc)}</b></div>`;
     h+=`<div class="row"><span>Kosten per dag</span><b>${fmt(d.run)}</b></div>`;el.innerHTML=h}
   else if(sel.g){const g=sel.g;const st={walk:g.leaving?'Op weg naar huis':'Loopt rond',queue:'In de rij',ride:'Zit in een attractie',sit:'Zit op een bankje',stall:'Koopt iets'}[g.state];
     el.innerHTML=`<div class="row"><span>Bezig</span><b>${st}</b></div><div class="row"><span>Geld</span><b>${fmt(Math.max(0,Math.round(g.money*2)/2))}</b></div>`+bars([['Blijheid',g.hap,'#2f9a4c'],['Honger',g.hun,'#e9962f'],['Dorst',g.thi,'#3fb6ea'],['Toilet',g.wc,'#8b6cd9'],['Energie',g.en,'#ffc531']])+'<ul class="thl"></ul>';
     const ul=el.querySelector('ul');for(const t of g.th){const li=document.createElement('li');li.textContent='“'+t+'”';ul.append(li)}}
-  else if(sel.park){$('fv').textContent=fmt(S.fee);$('sv').textContent=S.staff;
+  else if(sel.th){const m=new Map();for(const g of G)if(g.th[0])m.set(g.th[0],(m.get(g.th[0])||0)+1);
+    const rows=[...m].sort((a,b)=>b[1]-a[1]).slice(0,15),avg=G.length?Math.round(G.reduce((a,g)=>a+g.hap,0)/G.length):0;
+    el.innerHTML=`<div class="row"><span>Bezoekers in park</span><b>${G.length}</b></div><div class="row"><span>Gemiddelde blijheid</span><div class="bar"><i style="width:${avg}%;background:#2f9a4c"></i></div></div>`+
+      (rows.length?'<div class="tlist">'+rows.map(([t,n])=>`<div class="trow"><b>${n}</b><span>“${esc(t)}”</span></div>`).join('')+'</div>':'<p class="help">Nog geen gedachten. Er moeten eerst bezoekers in je park zijn.</p>')}
+  else if(sel.park){$('fv').textContent=fmt(S.fee)+(S.camp.free?' (gratis)':'');$('sv').textContent=S.staff;$('mv').textContent=S.mech;$('lv').textContent=eur0.format(S.loan);
+    for(const k in CAMP){const bt=$('cb-'+k);if(bt){bt.textContent=S.camp[k]?'Nog '+S.camp[k]+' dagen':'Start · '+eur0.format(CAMP[k].cost);bt.classList.toggle('red',!!S.camp[k])}}
     const gp=Math.min(100,G.length/2),rp=Math.min(100,rating/6);
     el.innerHTML=`<div class="goal"><b>Doel vóór eind oktober, jaar 1</b><div class="row" style="border:0;padding:4px 0 0"><span>Bezoekers ${G.length} / 200</span></div><div class="bar"><i style="width:${gp}%;background:var(--red)"></i></div><div class="row" style="border:0;padding:4px 0 0"><span>Waardering ${rating} / 600</span></div><div class="bar"><i style="width:${rp}%;background:var(--yellow)"></i></div>${S.goal===1?'<p style="margin:6px 0 0"><b>Gehaald!</b></p>':''}</div>
     <div class="row"><span>Gisteren ontvangen</span><b>${eur0.format(S.yInc)}</b></div><div class="row"><span>Gisteren kosten</span><b>${eur0.format(S.yCost)}</b></div><div class="row"><span>Bezoekers sinds opening</span><b>${S.total}</b></div>`}}
@@ -496,13 +584,19 @@ sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.datas
   else if(a==='demo'&&b){demolish(b);closeSheet()}
   else if(a==='f-'){S.fee=Math.max(0,S.fee-1);live()}
   else if(a==='f+'){S.fee=Math.min(60,S.fee+1);live()}
-  else if(a==='s+'){if(S.money<300)return toast('Niet genoeg geld');S.money-=300;S.staff++;spawnStaff();live()}
-  else if(a==='s-'){if(S.staff>0){S.staff--;ST.pop();live()}}
+  else if(a==='s+'){if(S.money<300)return toast('Niet genoeg geld');S.money-=300;S.staff++;spawnStaff('clean');live()}
+  else if(a==='s-'){if(S.staff>0){S.staff--;fireStaff('clean');live()}}
+  else if(a==='m+'){if(S.money<400)return toast('Niet genoeg geld');S.money-=400;S.mech++;spawnStaff('mech');live()}
+  else if(a==='m-'){if(S.mech>0){S.mech--;fireStaff('mech');live()}}
+  else if(a==='l+'){if(S.loan>=30000)return toast('Je mag niet meer lenen');S.loan+=5000;S.money+=5000;toast('€ 5.000 geleend');live()}
+  else if(a==='l-'){if(!S.loan)return;if(S.money<5000)return toast('Niet genoeg geld om af te lossen');S.loan-=5000;S.money-=5000;toast('€ 5.000 afgelost');live()}
+  else if(a.startsWith('c-')){const k=a.slice(2),c=CAMP[k];if(S.camp[k])return toast('Deze campagne loopt al');if(S.money<c.cost)return toast('Niet genoeg geld');S.money-=c.cost;S.camp[k]=c.days;toast(c.name+' gestart');live()}
   else if(a==='new'){$('nw').innerHTML='<span style="align-self:center">Alles wissen?</span><button class="btn red" data-act="yes">Ja, opnieuw</button><button class="btn" data-act="no">Nee</button>'}
   else if(a==='no'){$('nw').innerHTML='<button class="btn" data-act="new">Nieuw park beginnen</button>'}
   else if(a==='yes'){G=[];ST=[];fresh();rebuild();floodReach();save();closeSheet();centerCam();toast('Nieuw park, veel succes!')}
 });
 $('parkBtn').onclick=()=>sel&&sel.park?closeSheet():openPark();
+$('thBtn').onclick=()=>sel&&sel.th?closeSheet():openThoughts();
 
 /* ---------- actions ---------- */
 function demolish(b){const d=T[b.type];for(const g of b.queue.concat(b.riders||[]))release(g);
@@ -512,9 +606,9 @@ function place(type,tx,ty){const d=T[type],[ox,oy]=origin(type,tx,ty);
   if(!canPlace(type,ox,oy))return toast('Hier past het niet');
   if(S.money<d.cost)return toast('Niet genoeg geld');
   const n=S.blds.filter(b=>b.type===type).length+1;
-  const b={id:S.nid++,type,x:ox,y:oy,price:d.price,name:d.name+(d.kind==='bin'||d.kind==='bench'?'':' '+n),queue:[],riders:[],run:false,timer:0,anim:R(10),count:0,inc:0};
+  const b={id:S.nid++,type,x:ox,y:oy,price:d.price,name:d.name+(FREE.has(d.kind)?'':' '+n),queue:[],riders:[],run:false,timer:0,anim:R(10),count:0,inc:0,rel:100,broken:false,claim:0};
   for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){const t=tile(x,y);t.b=b.id;t.t=0}
-  S.blds.push(b);S.money-=d.cost;rebuild();floodReach();toast(b.name+' gebouwd'+(b.ok||d.kind==='bin'||d.kind==='bench'?'':' · leg nog een pad ernaast'))}
+  S.blds.push(b);S.money-=d.cost;rebuild();floodReach();toast(b.name+' gebouwd'+(b.ok||FREE.has(d.kind)?'':' · leg nog een pad ernaast'))}
 function paint(tx,ty,tapped){if(!inb(tx,ty))return;const t=tile(tx,ty);
   if(tool==='path'){if(t.p||t.b>=0)return;if(S.money<10)return toast('Niet genoeg geld');t.p=1;t.t=0;S.money-=10;floodReach()}
   else if(tool==='tree'){if(t.p||t.b>=0||t.t)return;if(S.money<15)return toast('Niet genoeg geld');t.t=1;S.money-=15}
@@ -558,7 +652,7 @@ const ro=new ResizeObserver(resize);ro.observe(cv);
 /* ---------- start ---------- */
 if(!load())fresh();
 rebuild();floodReach();resize();centerCam();buildTools();
-for(let i=0;i<S.staff;i++)spawnStaff();
+for(let i=0;i<S.staff;i++)spawnStaff('clean');for(let i=0;i<S.mech;i++)spawnStaff('mech');
 updHeader();
 setInterval(()=>{updHeader();live()},400);
 if(document.fonts)document.fonts.ready.then(()=>document.querySelectorAll('#tools button').forEach(b=>iconFor(b.dataset.tool,b.querySelector('canvas'))));
