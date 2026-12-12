@@ -35,6 +35,9 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 - **Uitdagingen:** 12 tussendoelen met een geldbeloning.
 - **Uitleg voor beginners** en een **kaartje** rechtsboven om snel door je park te gaan.
 - **Achtbanen:** 1 tot 3 treinen, 6 kleuren en een grafiek van snelheid en hoogte.
+- **Hoogteverschil:** grond ophogen en afgraven (tabblad Land). Paden met één niveau verschil worden trappen, gebouwen staan op vlakke grond en achtbanen gaan door heuvels heen via tunnels.
+- **Schuine bochten:** achtbaanstukken mogen ook schuin; bochten worden vloeiend getekend en haakse bochten op snelheid zijn heftiger.
+- **Gezinnen:** bezoekers komen alleen, als stel of als gezin. Kinderen zijn kleiner, betalen halve entree, mogen niet in heftige attracties en zijn dol op rustige.
 
 Bediening: tik om te bouwen of te bekijken, sleep met het padgereedschap om paden te leggen, en schuif of zoom met twee vingers (of de muis en het scrollwiel).
 
@@ -53,7 +56,7 @@ Je voortgang wordt opgeslagen in de localStorage van je browser. Gebruik een par
 | `ui.js` | Werkbalk, vensters, achtbaanbouwer, invoer, uitleg en kaartje |
 | `main.js` | Opstarten |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installeren als app en offline spelen |
-| `test_spel.py` | Automatische testset (49 controles) |
+| `test_spel.py` | Automatische testset (66 controles) |
 
 ## Testen
 

@@ -11,6 +11,7 @@ function iconFor(type,cnv){const c=cnv.getContext('2d'),r=2;cnv.width=60*r;cnv.h
   if(type==='look'){c.strokeStyle='#22190f';c.lineWidth=3;c.beginPath();c.arc(26,19,9,0,7);c.stroke();c.lineWidth=4;line(c,33,26,41,34);return}
   if(type==='path'||type==='bulldoze'){c.translate(30,14);c.scale(.8,.8);dia(c,0,0,1,1);c.fillStyle=type==='path'?'#cdb98f':'#6cbf4f';c.fill();c.translate(-32,0);dia(c,1,1,1,1);c.fillStyle=type==='path'?'#cdb98f':'#6cbf4f';c.fill();
     if(type==='bulldoze'){c.setTransform(r,0,0,r,0,0);c.strokeStyle='#e23b2e';c.lineWidth=4;c.lineCap='round';line(c,20,12,40,32);line(c,40,12,20,32)}return}
+  if(type==='raise'||type==='lower'){c.translate(30,30);c.scale(.75,.75);box(c,-.5,-.5,1,1,0,type==='raise'?18:6,'#6cbf4f','#a17b55','#8a6743');c.setTransform(r,0,0,r,0,0);c.strokeStyle='#22190f';c.lineWidth=2.6;c.lineCap='round';const u=type==='raise';line(c,46,u?30:10,46,u?10:30);line(c,46,u?10:30,41,u?15:25);line(c,46,u?10:30,51,u?15:25);return}
   if(type==='water'){c.translate(30,14);c.scale(.8,.8);dia(c,0,0,1,1);c.fillStyle='#3d9be0';c.fill();c.translate(-32,0);dia(c,1,1,1,1);c.fill();c.setTransform(r,0,0,r,0,0);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.5;line(c,20,22,30,22);line(c,30,28,40,28);return}
   if(type==='build'){c.lineCap='round';c.strokeStyle='#d8cfbe';c.lineWidth=1.5;for(const[x,y]of[[13,16],[20,10],[41,24],[48,20]])line(c,x,40,x,y);c.beginPath();c.moveTo(5,36);c.bezierCurveTo(14,2,24,4,30,26);c.bezierCurveTo(35,40,44,12,55,22);c.strokeStyle='#0d4f55';c.lineWidth=5;c.stroke();c.strokeStyle='#17b3b3';c.lineWidth=2.5;c.stroke();return}
   if(type==='tree'){c.translate(30,40);c.scale(.8,.8);c.translate(0,-32);dTree(c,0,0);return}
@@ -29,7 +30,7 @@ function selTool(k){if(locked(k)){const rk=resCur();return toast(T[k].name+' moe
   if(k!=='build'||tool!=='build'){BUILD={cells:[],hs:[],mode:0,pt:[],piece:''}}
   tool=k;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.tool===k));hover=null;
   const bl=$('builder');bl.hidden=k!=='build';$('stage').classList.toggle('bld',k==='build');if(k==='build'){closeSheet();updBuilder()}
-  if(k==='path')toast('Tik of sleep om pad te leggen · schuif met twee vingers');else if(k==='water')toast('Sleep om een meer te graven · een pad over water wordt een brug');else if(k==='bulldoze')toast('Tik op iets om het te slopen');else if(T[k].w)toast('Tik waar '+T[k].name.toLowerCase()+' moet komen, naast een pad')}
+  if(k==='path')toast('Tik of sleep om pad te leggen · schuif met twee vingers');else if(k==='water')toast('Sleep om een meer te graven · een pad over water wordt een brug');else if(k==='raise'||k==='lower')toast('Tik of sleep om grond '+(k==='raise'?'op te hogen':'af te graven')+' · paden met 1 hoogteverschil worden trappen');else if(k==='bulldoze')toast('Tik op iets om het te slopen');else if(T[k].w)toast('Tik waar '+T[k].name.toLowerCase()+' moet komen, naast een pad')}
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.crew){+b.dataset.d>0?hire(b.dataset.crew):fire(b.dataset.crew);return}selTool(b.dataset.tool)});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.sp;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))});
 
@@ -44,7 +45,7 @@ function graphSvg(b){const sp=b.st.spd,hs=b.hs,n=sp.length,w=300,h=90,mx=Math.ma
   return`<svg viewBox="0 0 ${w} ${h}" class="graph" preserveAspectRatio="none" role="img" aria-label="Snelheid en hoogte langs de baan"><polyline points="${pts(hs.slice(1).concat([hs[0]]),mh)}" fill="none" stroke="#17a2a2" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polyline points="${pts(sp,mx)}" fill="none" stroke="#e23b2e" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><p class="legend">Rood = snelheid (max ${b.st.maxV} km/u) · blauw = hoogte, van station tot station</p>`}
 function coasterUI(b){return`<div class="row"><span>Treinen<br><small>meer treinen = meer bezoekers per rit</small></span><div class="step"><button data-act="tr-" aria-label="Minder treinen">−</button><b id="trv"></b><button data-act="tr+" aria-label="Meer treinen">+</button></div></div>
   <div class="row"><span>Kleur</span><div class="sw">${CC.map((c,i)=>`<button data-act="col:${i}" style="background:${c[1]};border-color:${c[0]}" aria-label="Kleur ${i+1}"></button>`).join('')}</div></div>${graphSvg(b)}`}
-function openG(g){sel={g};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3></h3><p class="sub">Bezoeker</p><div class="live"></div>';sheet.querySelector('h3').textContent=g.name;sheet.hidden=false;live()}
+function openG(g){sel={g};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3></h3><p class="sub"></p><div class="live"></div>';sheet.querySelector('h3').textContent=g.name;sheet.querySelector('.sub').textContent=g.kid?'Kind'+(g.lead?' · hoort bij '+g.lead.name:''):g.lead?'Bezoeker · samen met '+g.lead.name:g.grp?'Bezoeker · met een groep van '+g.grp:'Bezoeker · alleen';sheet.hidden=false;live()}
 function openFin(){sel={fin:1};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Geld</h3><p class="sub">Inkomsten, uitgaven en winst</p><div class="live"></div>';sheet.hidden=false;live()}
 function openThoughts(){sel={th:1};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Wat vinden bezoekers?</h3><p class="sub">De laatste gedachte van iedereen in het park, gebundeld</p><div class="live"></div>';sheet.hidden=false;live()}
 const stepRow=(lbl,sub,m,p,id)=>`<div class="row"><span>${lbl}${sub?'<br><small>'+sub+'</small>':''}</span><div class="step"><button data-act="${m}" aria-label="Minder">−</button><b id="${id}"></b><button data-act="${p}" aria-label="Meer">+</button></div></div>`;
@@ -109,7 +110,7 @@ function live(){if(!sel)return;const el=sheet.querySelector('.live');if(!el)retu
   if(sel.b){const b=sel.b,d=T[b.type],rs=RS(b);const pv=$('pv');if(pv)pv.textContent=fmt(b.price);const tv=$('trv');if(tv)tv.textContent=b.trains||1;
     let h='';if(!b.ok&&!FREE.has(d.kind))h+=`<div class="warn">Niet bereikbaar: leg een pad vanaf de ingang tot naast ${b.cells?'het station':'dit gebouw'}.</div>`;
     if(b.broken)h+=`<div class="warn">Kapot! ${S.mech?'Een monteur is onderweg.':'Neem een monteur aan via het tabblad Team.'}</div>`;
-    if(d.kind==='ride')h+=`<div class="row"><span>Status</span><b>${b.broken?'Kapot':b.run?'Draait':'Wacht op bezoekers'}</b></div><div class="row"><span>Betrouwbaarheid</span><b>${Math.round(b.rel)}%</b></div><div class="row"><span>Wachtrij</span><b>${b.queue.length}</b></div><div class="row"><span>Ritten totaal</span><b>${b.count}</b></div><div class="row"><span>Spanning · heftigheid</span><b>${rs.exc} · ${rs.int}/10</b></div>${b.st?`<div class="row"><span>Topsnelheid · lengte</span><b>${b.st.maxV} km/u · ${b.cells.length} stukken</b></div><div class="row"><span>Inversies · misselijkheid</span><b>${b.st.inv} · ${b.st.nau}</b></div>`:''}<div class="row"><span>Eerlijke prijs</span><b>tot ${fmt(Math.round((rs.exc/4.5*1.6+.5)*2)/2)}</b></div>`;
+    if(d.kind==='ride')h+=`<div class="row"><span>Status</span><b>${b.broken?'Kapot':b.run?'Draait':'Wacht op bezoekers'}</b></div><div class="row"><span>Betrouwbaarheid</span><b>${Math.round(b.rel)}%</b></div><div class="row"><span>Wachtrij</span><b>${b.queue.length}</b></div><div class="row"><span>Ritten totaal</span><b>${b.count}</b></div><div class="row"><span>Spanning · heftigheid</span><b>${rs.exc} · ${rs.int}/10</b></div>${b.st?`<div class="row"><span>Topsnelheid · lengte</span><b>${b.st.maxV} km/u · ${b.cells.length} stukken</b></div><div class="row"><span>Inversies · misselijkheid</span><b>${b.st.inv} · ${b.st.nau}</b></div><div class="row"><span>Zijwaartse kracht</span><b>${b.st.lat>4.5?'hoog':b.st.lat>2.5?'middel':'laag'}</b></div>`:''}<div class="row"><span>Eerlijke prijs</span><b>tot ${fmt(Math.round((rs.exc/4.5*1.6+.5)*2)/2)}</b></div>`;
     if(d.kind==='shop')h+=`<div class="row"><span>Verkoopt</span><b>${d.item==='balloon'?'Ballonnen':'Petten, en paraplu’s bij regen'}</b></div>`;
     if(d.buy)h+=`<div class="row"><span>Inkoop per stuk</span><b>${fmt(d.buy)}</b></div>`;
     if(!FREE.has(d.kind)&&d.kind!=='atm'){const pr=b.inc-(b.spent||0);h+=`<div class="row"><span>Opbrengst totaal</span><b>${fmt(Math.round(b.inc))}</b></div><div class="row"><span>Winst totaal</span><b class="${pr<0?'ng':'pos'}">${eur0.format(pr)}</b></div>`}
@@ -126,7 +127,7 @@ function live(){if(!sel)return;const el=sheet.querySelector('.live');if(!el)retu
       `<h4>Winst per attractie en kraam</h4>`+(top.length?top.slice(0,12).map(([n,v])=>`<div class="row"><span>${esc(n)}</span><b class="${v<0?'ng':'pos'}">${eur0.format(v)}</b></div>`).join(''):'<p class="help">Nog niets gebouwd.</p>')}
   else if(sel.th){const m=new Map();for(const g of G)if(g.th[0])m.set(g.th[0],(m.get(g.th[0])||0)+1);
     const rows=[...m].sort((a,b)=>b[1]-a[1]).slice(0,15),avg=G.length?Math.round(G.reduce((a,g)=>a+g.hap,0)/G.length):0;
-    el.innerHTML=`<div class="row"><span>Bezoekers in park</span><b>${G.length}</b></div><div class="row"><span>Gemiddelde blijheid</span><div class="bar"><i style="width:${avg}%;background:#2f9a4c"></i></div></div>`+
+    el.innerHTML=`<div class="row"><span>Bezoekers in park</span><b>${G.length}</b></div><div class="row"><span>Waarvan kinderen</span><b>${G.filter(g=>g.kid).length}</b></div><div class="row"><span>Gemiddelde blijheid</span><div class="bar"><i style="width:${avg}%;background:#2f9a4c"></i></div></div>`+
       (rows.length?'<div class="tlist">'+rows.map(([t,n])=>`<div class="trow"><b>${n}</b><span>“${esc(t)}”</span></div>`).join('')+'</div>':'<p class="help">Nog geen gedachten. Er moeten eerst bezoekers in je park zijn.</p>')}
   else if(sel.park){$('fv').textContent=fmt(S.fee)+(S.camp.free?' (gratis)':'');$('lv').textContent=eur0.format(S.loan);$('fwb').textContent=S.fwPend||fwT>0?(fwT>0?'Bezig!':'Wacht op donker'):'Start · € 800';
     $('chl').innerHTML=`<p class="legend">${(S.ch||[]).length} van ${CHL.length} gehaald</p>`+CHL.map(([id,n,dsc,rw])=>{const d=(S.ch||[]).includes(id);return`<div class="row"><span>${d?'<b>✓ '+n+'</b>':n}<br><small>${dsc}</small></span><b class="${d?'pos':''}">${eur0.format(rw)}</b></div>`}).join('');
@@ -184,6 +185,7 @@ function demolish(b){const d=T[b.type];for(const g of b.queue.concat(b.riders||[
   if(b.cells)for(const k of b.cells)S.tiles[k].b=-1;else for(let y=b.y;y<b.y+d.h;y++)for(let x=b.x;x<b.x+d.w;x++)tile(x,y).b=-1;
   S.blds=S.blds.filter(o=>o!==b);spend('bouw',-Math.round((b.bcost||d.cost)/2));rebuild();floodReach();toast(b.name+' gesloopt')}
 function place(type,tx,ty){const d=T[type],[ox,oy]=origin(type,tx,ty);
+  if(!isFlat(type,ox,oy))return toast('De grond moet hier vlak zijn');
   if(!canPlace(type,ox,oy))return toast('Hier past het niet');
   if(S.money<d.cost)return toast('Niet genoeg geld');
   const n=S.blds.filter(b=>b.type===type).length+1;
@@ -192,20 +194,23 @@ function place(type,tx,ty){const d=T[type],[ox,oy]=origin(type,tx,ty);
   S.blds.push(b);spend('bouw',d.cost);snd.cash();rebuild();floodReach();toast(b.name+' gebouwd'+(b.ok||FREE.has(d.kind)?'':' · leg nog een pad ernaast'))}
 function paint(tx,ty,tapped){if(!inb(tx,ty))return;const t=tile(tx,ty);
   if(tool==='path'){if(t.p||t.b>=0)return;if(S.money<10)return toast('Niet genoeg geld');t.p=1;t.t=0;spend('bouw',10);floodReach()}
+  else if(tool==='raise'||tool==='lower'){if(t.b>=0)return tapped&&toast('Haal eerst het gebouw weg');if(t.w)return tapped&&toast('Water kun je niet ophogen');if(tx===ENT.x&&ty>=N-2)return;const nh=(t.h||0)+(tool==='raise'?1:-1);if(nh<0||nh>MAXH)return tapped&&toast(nh<0?'Lager kan niet':'Hoger kan niet');if(S.money<25)return toast('Niet genoeg geld');t.h=nh;spend('bouw',25);floodReach()}
   else if(tool==='water'){if(t.p||t.b>=0||t.w||(tx===ENT.x&&ty>=N-2))return;if(S.money<40)return toast('Niet genoeg geld');t.w=1;t.wd=1;t.t=0;spend('bouw',40)}
   else if(tool==='tree'){if(t.p||t.b>=0||t.t||t.w)return;if(S.money<15)return toast('Niet genoeg geld');t.t=1;spend('bouw',15)}
   else if(tool==='bulldoze'){if(t.b>=0){if(tapped)demolish(byId.get(t.b));return}
     if(t.t){t.t=0;return}if(t.p&&!(tx===ENT.x&&ty===ENT.y)){t.p=0;t.l=0;t.lb=0;floodReach();return}if(t.w){t.w=0;t.wd=0}}}
 function bFree(x,y){if(!inb(x,y))return false;const t=tile(x,y);return (!t.p||t.w)&&!(t.p&&t.w)&&t.b<0&&!(x===ENT.x&&y>=N-2)&&!BUILD.cells.includes(y*N+x)}
+function turnOK(x,y){const c=BUILD.cells,n=c.length;if(n<2)return true;const d1=cdir(c[n-2],c[n-1]),d2=[x-c[n-1]%N,y-((c[n-1]/N)|0)];if(d1[0]*d2[0]+d1[1]*d2[1]<0)return false;if(y*N+x===c[0]){const d3=cdir(c[0],c[1]);return d2[0]*d3[0]+d2[1]*d3[1]>=0}return true}
 function canClose(){const c=BUILD.cells;return c.length>=6&&BUILD.hs[c.length-1]<=1}
 function buildCost(n){return n?400+100*(n-1):0}
 function updBuilder(){const c=BUILD.cells,n=c.length;document.querySelectorAll('.seg2 button[data-m]').forEach(x=>x.classList.toggle('on',+x.dataset.m===BUILD.mode));document.querySelectorAll('.seg2 button[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===BUILD.piece));
-  let st=n+' stukken · '+eur0.format(buildCost(n));let wn='';if(n>=4){const r=coasterStats(c,BUILD.hs,BUILD.pt);st+=' · spanning ±'+r.exc+' · heftigheid ±'+r.int;if(r.fail>=0&&r.fail<n-1)wn=r.why}
+  let st=n+' stukken · '+eur0.format(buildCost(n));let wn='';if(n>=4){const r=coasterStats(c,BUILD.hs,BUILD.pt);st+=' · spanning ±'+r.exc+' · heftigheid ±'+r.int;if(r.fail>=0&&r.fail<n-1)wn=r.why;else if(r.sharp)wn='Tip: een haakse bocht op hoge snelheid is heftig. Leg snelle bochten schuin aan (eerst een schuin stuk).'}
   $('bStats').textContent=st;{let w=$('bWarn');if(!w){w=document.createElement('div');w.id='bWarn';w.className='warn';$('bHint').after(w)}w.textContent=wn;w.hidden=!wn}
-  $('bHint').textContent=!n?'Tik op een vrije tegel naast een pad: daar komt het station.':n<6?'Tik op een tegel naast het laatste stuk (wit). Kies eerst Omhoog, Vlak of Omlaag.':BUILD.hs[n-1]>1?'Ga weer omlaag: het station ligt op de grond. Hoogte nu: '+BUILD.hs[n-1]+'.':'Kom terug bij het station en tik erop (groen) om de baan te sluiten, of bouw verder.'}
+  $('bHint').textContent=!n?'Tik op een vrije tegel naast een pad: daar komt het station.':n<6?'Tik op een witte tegel naast het laatste stuk, recht of schuin. Kies eerst Omhoog, Vlak of Omlaag.':BUILD.hs[n-1]>1?'Ga weer omlaag: het station ligt op de grond. Hoogte nu: '+BUILD.hs[n-1]+'.':'Kom terug bij het station en tik erop (groen) om de baan te sluiten, of bouw verder.'}
 function buildTap(x,y){const c=BUILD.cells,n=c.length,k=y*N+x;if(!inb(x,y))return;
   if(!n){if(!bFree(x,y))return toast('Hier kan het station niet');if(!D4.some(([dx,dy])=>inb(x+dx,y+dy)&&tile(x+dx,y+dy).p))return toast('Het station moet naast een pad liggen');c.push(k);BUILD.hs.push(0);BUILD.pt.push('');snd.fix();return updBuilder()}
-  const l=c[n-1],lx=l%N,ly=(l/N)|0;if(Math.abs(lx-x)+Math.abs(ly-y)!==1)return toast('Tik op een tegel direct naast het laatste stuk');
+  const l=c[n-1],lx=l%N,ly=(l/N)|0;if(Math.max(Math.abs(lx-x),Math.abs(ly-y))!==1)return toast('Tik op een tegel direct naast het laatste stuk (schuin mag ook)');
+  if(!turnOK(x,y))return toast('Die bocht is te scherp: de trein kan niet omkeren');
   if(k===c[0]){if(n<6)return toast('De baan moet minstens 6 stukken lang zijn');if(BUILD.hs[n-1]>1)return toast('Kom eerst lager uit: het station ligt op de grond');return finishCoaster()}
   if(!bFree(x,y))return toast('Deze tegel is bezet');
   const flat=n===1||BUILD.piece==='loop'||BUILD.piece==='kurk',nh=BUILD.hs[n-1]+(flat?0:BUILD.mode);if(nh<0)return toast('Lager dan de grond kan niet');if(nh>10)return toast('Hoger kan niet');
@@ -221,7 +226,7 @@ $('builder').addEventListener('click',e=>{const t=e.target.closest('button');if(
   else if(t.dataset.b==='undo'){BUILD.cells.pop();BUILD.hs.pop();BUILD.pt.pop();updBuilder()}else if(t.dataset.b==='stop'){selTool('look')}});
 function tap(sx,sy){const[tx,ty]=toTile(sx,sy);
   if(tool==='build')return buildTap(tx,ty);
-  if(tool==='look'){let best=null,bd=16;for(const g of G){if(g.state==='queue'||g.state==='ride')continue;const[wx,wy]=P(g.x+(g.nx-g.x)*g.t+.5+g.ox,g.y+(g.ny-g.y)*g.t+.5+g.oy);const dd=Math.hypot(cam.x+wx*cam.z-sx,cam.y+(wy-10)*cam.z-sy);if(dd<bd){bd=dd;best=g}}
+  if(tool==='look'){let best=null,bd=16;for(const g of G){if(g.state==='queue'||g.state==='ride')continue;const[wx,wy]=P(g.x+(g.nx-g.x)*g.t+.5+g.ox,g.y+(g.ny-g.y)*g.t+.5+g.oy);const gh=th(g.x,g.y)*HZ,dd=Math.hypot(cam.x+wx*cam.z-sx,cam.y+(wy-10-gh)*cam.z-sy);if(dd<bd){bd=dd;best=g}}
     if(best)return openG(best);
     for(const[dx,dy]of[[0,0],[1,1],[2,2]]){const x=tx+dx,y=ty+dy;if(inb(x,y)&&tile(x,y).b>=0)return openB(byId.get(tile(x,y).b))}
     return closeSheet()}
@@ -270,6 +275,6 @@ $('tutx').onclick=()=>{S.tut=-1;updTut();save()};
 const mini=$('mini'),mc=mini.getContext('2d'),MW=112,MH=60,MS2=MW/(N*64);
 function drawMini(){const r=2;if(mini.width!==MW*r){mini.width=MW*r;mini.height=MH*r}mc.setTransform(r,0,0,r,0,0);mc.clearRect(0,0,MW,MH);mc.save();mc.translate(MW/2,(MH-N*32*MS2)/2);mc.scale(MS2,MS2);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);let col;if(t.b>=0){const b=byId.get(t.b),k=b&&T[b.type].kind;col=b&&b.cells?'#17b3b3':k==='ride'?'#e23b2e':FREE.has(k)?'#8a8f96':'#ffc531'}else col=t.w&&!t.p?'#3d9be0':t.p?'#f1e2bd':t.t?(S.sc==='woestijn'?'#4f8f3a':'#2c6b2e'):t.g?'#e0cb90':'#5fb045';
-    mc.fillStyle=col;mc.beginPath();const a=P(x,y),b2=P(x+1,y),c=P(x+1,y+1),d=P(x,y+1);mc.moveTo(a[0],a[1]);mc.lineTo(b2[0],b2[1]);mc.lineTo(c[0],c[1]);mc.lineTo(d[0],d[1]);mc.closePath();mc.fill()}
+    const hh=t.h||0;if(hh&&t.b<0&&!t.p)col=hh>3?'#8fbf6a':hh>1?'#76b75a':col;mc.fillStyle=col;mc.beginPath();const a=P(x,y),b2=P(x+1,y),c=P(x+1,y+1),d=P(x,y+1);mc.moveTo(a[0],a[1]);mc.lineTo(b2[0],b2[1]);mc.lineTo(c[0],c[1]);mc.lineTo(d[0],d[1]);mc.closePath();mc.fill()}
   mc.strokeStyle='#fff';mc.lineWidth=1.5/MS2;mc.strokeRect(-cam.x/cam.z,-cam.y/cam.z,W/cam.z,H/cam.z);mc.restore()}
 mini.addEventListener('pointerdown',e=>{e.stopPropagation();const r=mini.getBoundingClientRect(),mx=(e.clientX-r.left)*MW/r.width,my=(e.clientY-r.top)*MH/r.height,X=(mx-MW/2)/MS2,Y=(my-(MH-N*32*MS2)/2)/MS2;cam.x=W/2-X*cam.z;cam.y=H/2-Y*cam.z;drawMini()});

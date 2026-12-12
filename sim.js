@@ -1,11 +1,15 @@
 /* Pretpark Tycoon · Simulatie: bezoekers, attracties, personeel, weer, geld en prijzen */
 /* ---------- guests ---------- */
 function think(g,txt){g.th.unshift(txt);if(g.th.length>4)g.th.pop();if(realT-feedT>1.8){feedT=realT;addFeed(g.name,txt)}}
-function spawn(){
+function spawnGroup(){const r=Math.random();let ad=1,kd=0;if(r<.4){}else if(r<.62)ad=2;else{ad=Math.random()<.6?2:1;kd=Math.random()<.5?1:2}
+  const lead=spawn();const stay=lead.stay;for(let i=1;i<ad;i++){const g=spawn(false,lead);g.stay=stay+20}for(let i=0;i<kd;i++){const g=spawn(true,lead);g.stay=stay+20}if(ad+kd>1)lead.grp=ad+kd;return ad+kd}
+function spawn(kid,lead){
   const g={id:++gid,name:pick(NAMES)+' '+String.fromCharCode(65+R(26)|0)+'.',x:ENT.x,y:ENT.y,nx:ENT.x,ny:ENT.y,px:ENT.x,py:ENT.y,t:1,ox:R(.44)-.22,oy:R(.44)-.22,
     sp:.9+R(.5),state:'walk',hap:68+R(22),hun:R(40),thi:R(40),wc:R(30),en:80+R(20),nau:0,money:25+R(55),pref:2+R(8),
     shirt:pick(SHIRTS),pants:pick(PANTS),skin:pick(SKIN),carry:0,carryT:0,goal:null,want:null,ridden:{},time:0,stay:260+R(320),th:[],wait:0,vomit:0,leaving:false};
-  if(!S.camp.free){g.money-=S.fee;earn('entree',S.fee)}S.total++;G.push(g);
+  if(lead){g.lead=lead;g.sp=lead.sp*1.08;g.t=1-.25*G.filter(o=>o.lead===lead).length-.25}
+  if(kid){g.kid=true;g.pref=R(4.5);g.money=8+R(14);g.name=pick(NAMES)+' (kind)';g.en=90+R(10)}
+  const fee=kid?Math.round(S.fee/2):S.fee;if(!S.camp.free){if(kid&&lead)lead.money-=fee;else g.money-=fee;earn('entree',fee)}S.total++;G.push(g);return g;
 }
 function earn(c,v){S.money+=v;S.dInc+=v;S.fin.cur[c]=(S.fin.cur[c]||0)+v}
 function spend(c,v){S.money-=v;S.dCost+=v;S.fin.cur[c]=(S.fin.cur[c]||0)+v}
@@ -19,6 +23,7 @@ function tryUse(g,b){
     if((g.ridden[b.id]||0)>=2||g.en<20||g.nau>40)return false;
     if(g.want!=='ride'&&Math.random()>.55)return false;
     const rs=RS(b);
+    if(g.kid&&rs.int>=7){if(Math.random()<.3)think(g,'Ik ben nog te klein voor '+b.name);return false}
     if(S.wx.t==='regen'&&b.type!=='ghost'&&g.item!=='umbrella'&&Math.random()<.4){if(Math.random()<.3)think(g,'Ik ga niet in de regen in '+b.name);return false}
     if(rs.int>g.pref+2){if(Math.random()<.35)think(g,b.name+' ziet er veel te eng uit!');return false}
     if(b.price>g.money){think(g,'Ik heb niet genoeg geld voor '+b.name);return false}
@@ -44,7 +49,7 @@ function tryUse(g,b){
     if(d.item==='balloon'){if(!rain&&g.hap>55&&Math.random()<.35)it='balloon'}else it=rain?(Math.random()<.75?'umbrella':null):(Math.random()<.22?'hat':null);
     if(!it)return false;if(b.price>d.price*2.2){think(g,'Veel te duur bij '+b.name+'!');return false}
     pay(g,b);g.item=it;g.icol=pick(['#ff5d73','#ffc531','#3fb6ea','#7bd15b','#b28cff']);g.hap+=5;g.state='stall';g.wait=1;
-    think(g,it==='balloon'?'Wat een mooie ballon!':it==='umbrella'?'Gelukkig, een paraplu!':'Leuke pet, die neem ik');return true}
+    think(g,it==='balloon'?(g.kid?'Kijk, mijn ballon!':'Wat een mooie ballon!'):it==='umbrella'?'Gelukkig, een paraplu!':'Leuke pet, die neem ik');return true}
   case 'atm':if(g.money>=6)return false;g.money+=30+R(40);g.state='stall';g.wait=1.5;g.want=null;g.goal=null;think(g,'Even pinnen, dan kan ik weer verder');return true;
   case 'deco':if(Math.random()<.3){g.hap=Math.min(100,g.hap+2);if(Math.random()<.25)think(g,b.type==='fountain'?'Wat een mooie fontein!':'Wat staan die bloemen hier mooi')}return false;
   }
@@ -69,7 +74,7 @@ function arrive(g){
     else if(g.money<2&&g.time>60&&!hasAtm)goHome(g,'Mijn geld is op');
     else if(g.time>g.stay)goHome(g,g.hap>65?'Wat een toffe dag! Tijd om te gaan.':'Ik heb het wel gezien');
   }
-  if(g.leaving){if(!g.goal||!g.goal.length)g.goal=bfs(g.x,g.y,(x,y)=>x===ENT.x&&y===ENT.y)}
+  if(g.leaving){if(!g.goal||!g.goal.length){g.goal=bfs(g.x,g.y,(x,y)=>x===ENT.x&&y===ENT.y);if(!g.goal&&!(g.x===ENT.x&&g.y===ENT.y)){g.gone=1;return}}}
   else if(!g.goal){
     let k=null;
     const nl=S.camp.food?55:70;
@@ -77,11 +82,15 @@ function arrive(g){
     if(k){g.want=k;g.goal=bfs(g.x,g.y,(x,y)=>adj[y*N+x].some(id=>T[byId.get(id).type].kind===k));if(!g.goal&&Math.random()<.35){think(g,MISS[k]);if(k!=='bin')g.hap-=2}}
     else if(Math.random()<.22){g.want='ride';g.goal=bfs(g.x,g.y,(x,y)=>adj[y*N+x].some(id=>{const b=byId.get(id);return T[b.type].kind==='ride'&&!b.broken&&!g.ridden[id]}))}
   }
+  if(g.lead){const L=g.lead;if(L.gone)g.lead=null;else{
+    if(g.kid&&g.money<6&&L.money>20){L.money-=10;g.money+=10}
+    if(L.leaving&&!g.leaving){g.leaving=true;g.goal=bfs(g.x,g.y,(x,y)=>x===ENT.x&&y===ENT.y);if(g.kid&&Math.random()<.4)think(g,g.hap>60?'Ik wil nog niet naar huis!':'Eindelijk naar huis')}
+    else if(!g.leaving&&!g.goal){if(L.state==='queue'||L.state==='ride')g.want='ride';if(Math.abs(L.x-g.x)+Math.abs(L.y-g.y)>1)g.goal=bfs(g.x,g.y,(x,y)=>x===L.x&&y===L.y)}}}
   let n=null;
   if(g.goal&&g.goal.length){const k=g.goal.shift(),x=k%N,y=(k/N)|0;if(S.tiles[k].p&&Math.abs(x-g.x)+Math.abs(y-g.y)===1)n=[x,y];else g.goal=null}
   if(g.goal&&!g.goal.length)g.goal=null;
   if(!n){
-    let o=D4.map(([dx,dy])=>[g.x+dx,g.y+dy]).filter(([x,y])=>inb(x,y)&&tile(x,y).p);
+    let o=D4.map(([dx,dy])=>[g.x+dx,g.y+dy]).filter(([x,y])=>inb(x,y)&&tile(x,y).p&&walkOK(g.x,g.y,x,y));
     if(o.length>1)o=o.filter(([x,y])=>x!==g.px||y!==g.py);
     if(o.length)n=pick(o);
   }
@@ -109,7 +118,7 @@ function upBld(b,dt){
   if(d.kind!=='ride')return;
   if(b.broken){b.timer=0;return}
   if(b.run){b.timer+=dt;if(b.timer>=rs.dur){
-      for(const g of b.riders){release(g);g.hap=Math.min(100,g.hap+rs.exc*.9);g.en-=4;g.nau+=rs.int*7+(rs.nau||0)*6;if(g.nau>65&&Math.random()<.5)g.vomit=3+R(5);if(Math.random()<.5)think(g,pick(RIDEOK).replace('{r}',b.name))}
+      for(const g of b.riders){release(g);g.hap=Math.min(100,g.hap+rs.exc*.9*(g.kid&&rs.int<=2?1.6:1));g.en-=4;g.nau+=rs.int*7+(rs.nau||0)*6;if(g.nau>65&&Math.random()<.5)g.vomit=3+R(5);if(Math.random()<.5)think(g,pick(RIDEOK).replace('{r}',b.name))}
       b.count+=b.riders.length;b.riders=[];b.run=false;b.timer=0;
       b.rel=Math.max(10,b.rel-(.6+R(.8)));if(Math.random()<(100-b.rel)/260)breakdown(b);return}}
   else if(b.queue.length){b.timer+=dt;if(b.timer>3||b.queue.length>=rs.cap){b.riders=b.queue.splice(0,rs.cap);b.riders.forEach(g=>g.state='ride');b.run=true;b.timer=0;if(rs.int>=5)snd.scream((.6+R(1.5))/Math.max(1,speed))}}
@@ -147,7 +156,7 @@ function upStaff(s,dt){
   let n=null;
   if(s.goal&&s.goal.length){const k=s.goal.shift();if(S.tiles[k].p)n=[k%N,(k/N)|0];else s.goal=null}
   if(s.goal&&!s.goal.length)s.goal=null;
-  if(!n){let o=D4.map(([dx,dy])=>[s.x+dx,s.y+dy]).filter(([x,y])=>inb(x,y)&&tile(x,y).p);if(o.length>1)o=o.filter(([x,y])=>x!==s.px||y!==s.py);if(o.length)n=pick(o)}
+  if(!n){let o=D4.map(([dx,dy])=>[s.x+dx,s.y+dy]).filter(([x,y])=>inb(x,y)&&tile(x,y).p&&walkOK(s.x,s.y,x,y));if(o.length>1)o=o.filter(([x,y])=>x!==s.px||y!==s.py);if(o.length)n=pick(o)}
   if(n){s.px=s.x;s.py=s.y;s.nx=n[0];s.ny=n[1]}else{s.nx=s.x;s.ny=s.y}
 }
 
@@ -172,7 +181,7 @@ function perSecond(){
     const seen=new Set(),q=b.adjT.filter(k=>S.tiles[k].p);q.forEach(k=>seen.add(k));
     for(let i=0;i<q.length&&q.length<10;i++){const c=q[i],x=c%N,y=(c/N)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ny*N+nx;if(seen.has(k)||!S.tiles[k].p)continue;seen.add(k);q.push(k)}}
     b.qt=q}
-  spawnAcc+=p;while(spawnAcc>=1){spawnAcc-=1;if(G.length<480)spawn()}
+  spawnAcc+=p;while(spawnAcc>=1){if(G.length<480)spawnAcc-=spawnGroup();else spawnAcc-=1}
   if(!S.goal&&S.year<=SCN().Y&&goalParts().every(([,c,m])=>c>=m)){S.goal=1;snd.tada();startShow(true);banner('Doel gehaald!','Je hebt het doel van '+SCN().name+' gehaald op '+DD().name.toLowerCase()+'. Speel gerust verder.');save()}
   chCheck();
 }

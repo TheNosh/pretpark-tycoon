@@ -24,13 +24,15 @@ const T={
  shop:{name:'Souvenirwinkel',short:'Souvenir',w:1,h:1,cost:300,price:4,run:2,kind:'shop',item:'souv',letter:'S',col:'#7c5cff',col2:'#5a3fd6',top:40,buy:1.6},
  atm:{name:'Geldautomaat',short:'Pinnen',w:1,h:1,cost:350,price:0,run:2,kind:'atm',top:30},
  custom:{name:'Eigen achtbaan',w:1,h:1,cost:0,price:5,cap:12,dur:10,exc:20,int:5,run:8,kind:'ride',top:60},
+ raise:{name:'Ophogen',cost:25},
+ lower:{name:'Afgraven',cost:25},
  build:{name:'Eigen achtbaan',short:'Bouw baan',cost:0},
  flume:{name:'Wildwaterbaan',short:'Wildwater',w:4,h:3,cost:3200,price:4,cap:12,dur:12,exc:30,int:5,run:10,kind:'ride',top:72},
  water:{name:'Water',cost:40},
  tree:{name:'Boom',cost:15,top:50},
  bulldoze:{name:'Slopen',cost:0},
 };
-const CATS=[['Basis',['look','path','bulldoze','toilet','atm']],['Rustig',['carousel','wheel','golf','ghost']],['Spannend',['bumper','swing','drop','coaster','build']],['Kramen',['fries','ice','drink','balloon','shop']],['Decor',['bin','bench','fountain','flowers','tree']],['Water',['water','flume']],['Team',[]]];
+const CATS=[['Basis',['look','path','bulldoze','toilet','atm']],['Rustig',['carousel','wheel','golf','ghost']],['Spannend',['bumper','swing','drop','coaster','build']],['Kramen',['fries','ice','drink','balloon','shop']],['Decor',['bin','bench','fountain','flowers','tree']],['Land',['raise','lower','water','flume']],['Team',[]]];
 T.fries.buy=1.1;T.ice.buy=.7;T.drink.buy=.5;T.look.short='Bekijk';T.swing.short='Schommel';T.bumper.short="Botsauto's";T.fountain.short='Fontein';
 const RES=['ice','wheel','balloon','ghost','fountain','atm','shop','swing','coaster','drop','flume'],RESB=[0,40,80,150];
 const locked=k=>RES.includes(k)&&!S.res.done.includes(k),resCur=()=>RES.find(k=>!S.res.done.includes(k)),resNeed=k=>Math.round(T[k].cost*.6);
@@ -49,9 +51,9 @@ function goalParts(){const sc=S.sc||'weide',rides=S.blds.filter(b=>T[b.type].kin
 const CHL=[['ride','Eerste attractie','Bouw een attractie die bezoekers kunnen bereiken',500],['g50','Gezellige drukte','50 bezoekers tegelijk in het park',1000],['g150','Volle bak','150 bezoekers tegelijk in het park',2000],
   ['c30','Kriebels in je buik','Bouw een eigen achtbaan met spanning 30 of meer',2500],['c45','Adrenaline','Bouw een eigen achtbaan met spanning 45 of meer',4000],['loop','Over de kop','Bouw een eigen achtbaan met een looping',1500],
   ['r800','Topwaardering','Haal een waardering van 800',3000],['team','Compleet team','Neem van elk soort personeel minstens één aan',1000],['water','Waterpret','Graaf een meer van minstens 10 tegels',800],
-  ['fw','Knallend feest','Geef een vuurwerkshow',500],['res','Uitvinder','Onderzoek alles',5000],['rich','Rijk','Heb € 50.000 in kas',2000]];
+  ['fw','Knallend feest','Geef een vuurwerkshow',500],['res','Uitvinder','Onderzoek alles',5000],['rich','Rijk','Heb € 50.000 in kas',2000],['fam','Gezinspark','40 kinderen tegelijk in het park',1500]];
 function chCheck(){const done=S.ch||(S.ch=[]),cu=S.blds.filter(b=>b.cells),mx=Math.max(0,...cu.map(b=>b.st.exc)),rides=S.blds.filter(b=>T[b.type].kind==='ride'&&b.ok).length;
-  const ok={ride:rides>0,g50:G.length>=50,g150:G.length>=150,c30:mx>=30,c45:mx>=45,loop:cu.some(b=>b.st.inv>0),r800:rating>=800,team:Object.keys(CREW).every(k=>crewN(k)>0),water:S.tiles.filter(t=>t.wd).length>=10,fw:!!S.fwDone,res:!resCur(),rich:S.money>=50000};
+  const ok={ride:rides>0,g50:G.length>=50,g150:G.length>=150,c30:mx>=30,c45:mx>=45,loop:cu.some(b=>b.st.inv>0),r800:rating>=800,team:Object.keys(CREW).every(k=>crewN(k)>0),water:S.tiles.filter(t=>t.wd).length>=10,fw:!!S.fwDone,res:!resCur(),rich:S.money>=50000,fam:G.filter(g=>g.kid).length>=40};
   for(const[id,n,,rw]of CHL)if(!done.includes(id)&&ok[id]){done.push(id);earn('prijzen',rw);snd.tada();toast('Uitdaging gehaald: '+n+' · +'+eur0.format(rw))}}
 const WXN={zon:'Zonnig',bewolkt:'Bewolkt',regen:'Regen'};
 const CREW={clean:{name:'Schoonmakers',one:'Schoonmaker',cost:300,wage:30,job:'ruimen afval op, maken vernielingen heel',shirt:'#2f9a4c'},mech:{name:'Monteurs',one:'Monteur',cost:400,wage:38,job:'repareren attracties',shirt:'#f08a1e'},ent:{name:'Entertainers',one:'Entertainer',cost:250,wage:25,job:'maken bezoekers en wachtrijen vrolijk',shirt:'#8b5a2b'},sec:{name:'Beveiligers',one:'Beveiliger',cost:350,wage:35,job:'houden vandalen tegen',shirt:'#24406b'}};
@@ -61,7 +63,7 @@ function hire(k){const c=CREW[k];if(S.money<c.cost)return toast('Niet genoeg gel
 function fire(k){if(!crewN(k))return;S[CF[k]]--;fireStaff(k);updCrew();live()}
 function updCrew(){for(const k in CREW){const el=document.getElementById('cn-'+k);if(el)el.textContent=crewN(k)}};
 let cat=0;
-const PAINT=new Set(['path','tree','bulldoze','water']);
+const PAINT=new Set(['path','tree','bulldoze','water','raise','lower']);
 const KIND={ride:'Attractie',food:'Eetkraam',drink:'Drinkkraam',toilet:'Voorziening',bin:'Inrichting',bench:'Inrichting',deco:'Decoratie',shop:'Winkel',atm:'Voorziening'};
 const FREE=new Set(['bin','bench','deco']);
 const CAMP={park:{name:'Reclame voor het park',cost:1500,days:14,info:'meer bezoekers'},free:{name:'Gratis entree',cost:600,days:14,info:'veel meer bezoekers, geen entreegeld'},food:{name:'Actie eten en drinken',cost:400,days:14,info:'bezoekers kopen sneller iets'}};
@@ -77,7 +79,8 @@ const eur0=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximu
 const eur2=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=v=>(Math.abs(v%1)>.001?eur2:eur0).format(v);
 const KEY='pretpark-tycoon-v1';
-const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],D4=[[1,0],[-1,0],[0,1],[0,-1]],HZ=8,MAXH=6;
+const th=(x,y)=>inb(x,y)?(S.tiles[y*N+x].h||0):0,hk=k=>S.tiles[k].h||0,walkOK=(x1,y1,x2,y2)=>Math.abs(th(x1,y1)-th(x2,y2))<=1;
 
 let BUILD={cells:[],hs:[],mode:0,pt:[],piece:''},FX=[],fwT=0,lastVand=-99,hasAtm=false,S,G=[],ST=[],gid=0,adj=[],byId=new Map(),reach=new Uint8Array(N*N),rating=500,speed=1,tool='look',sel=null,hover=null,realT=0,feedT=-9;
 const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
@@ -95,6 +98,8 @@ function fresh(sc,diff,tut){sc=SC[sc]?sc:'weide';diff=DF[diff]?diff:'normaal';
   else if(sc==='bos'){for(let i=0;i<480;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(free(x,y))tile(x,y).t=1}}
   else if(sc==='woestijn'){for(const t of S.tiles)t.g=1;for(let i=0;i<45;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(free(x,y))tile(x,y).t=1}}
   else for(let i=0;i<110;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(free(x,y))tile(x,y).t=1}
+  const hills=(n,mx,pl)=>{for(let i=0;i<n;i++){const cx=2+R(N-4),cy=2+R(N-12),r=2.5+R(3.5),hm=1+Math.round(R(mx-1));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x-cx,y-cy);if(d>r)continue;const v=pl?(d<r*.7?hm:Math.round(hm*(1-(d-r*.7)/(r*.3)))):Math.round(hm*(1-d/r)+.4),t=tile(x,y);if(!t.p&&!t.w&&!(y>=16&&x>=8&&x<=20))t.h=Math.max(t.h||0,Math.min(MAXH,v))}}};
+  if(sc==='bos')hills(5,4);else if(sc==='woestijn')hills(4,5,true);else if(sc==='strand')hills(2,2);else hills(3,3);
   S.wx={t:'zon',temp:12+SC[sc].tp};S.clock=DAY*.15;if(tut!==false){S.tut=0;S.tutP=S.tiles.filter(t=>t.p).length}else S.tut=-1;
 }
 
@@ -128,12 +133,12 @@ function bfs(sx,sy,goal){
   const prev=new Int32Array(N*N).fill(-1),s=sy*N+sx,q=[s];prev[s]=s;
   for(let i=0;i<q.length;i++){const c=q[i],x=c%N,y=(c/N)|0;
     if(i>0&&goal(x,y)){const p=[];let k=c;while(k!==s){p.push(k);k=prev[k]}return p.reverse()}
-    for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ny*N+nx;if(prev[k]!==-1||!S.tiles[k].p)continue;prev[k]=c;q.push(k)}}
+    for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ny*N+nx;if(prev[k]!==-1||!S.tiles[k].p||Math.abs(hk(k)-hk(c))>1)continue;prev[k]=c;q.push(k)}}
   return null;
 }
 function floodReach(){
   reach.fill(0);const q=[ENT.y*N+ENT.x];reach[q[0]]=1;
-  for(let i=0;i<q.length;i++){const c=q[i],x=c%N,y=(c/N)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ny*N+nx;if(reach[k]||!S.tiles[k].p)continue;reach[k]=1;q.push(k)}}
+  for(let i=0;i<q.length;i++){const c=q[i],x=c%N,y=(c/N)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ny*N+nx;if(reach[k]||!S.tiles[k].p||Math.abs(hk(k)-hk(c))>1)continue;reach[k]=1;q.push(k)}}
   for(const b of S.blds)b.ok=false;
   for(let k=0;k<N*N;k++)if(reach[k])for(const id of adj[k])byId.get(id).ok=true;
 }

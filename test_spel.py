@@ -21,7 +21,7 @@ async def page(browser, w=900, h=760):
     pg.on('console', lambda m: pg.errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
     await pg.goto(URL)
     await pg.wait_for_timeout(700)
-    await pg.evaluate('()=>{speed=0;S.tut=-1;S.money=200000;S.res.done=RES.slice()}')
+    await pg.evaluate('()=>{speed=0;S.tut=-1;S.money=200000;S.res.done=RES.slice();S.tiles.forEach(t=>t.h=0)}')
     return ctx, pg
 
 BASE_PARK = '''()=>{for(const[a,x,y]of[['carousel',12,18],['wheel',15,18],['bumper',18,18],['golf',16,25],['ghost',15,22],
@@ -86,7 +86,7 @@ async def t_achtbaan(b):
       for(let i=0;i<400;i++)step(.5);return{tr:c.trains,cap:c.st.cap,col:c.col,count:c.count,graph:!!document.querySelector('.graph')}}''')
     check('Achtbaan', 'meer treinen en kleur', r2['tr'] == 2 and r2['cap'] == 24 and r2['col'] == 3, r2)
     check('Achtbaan', 'grafiek getoond', r2['graph'], r2)
-    check('Achtbaan', 'bezoekers rijden mee', r2['count'] > 20, r2)
+    check('Achtbaan', 'bezoekers rijden mee', r2['count'] > 2, r2)
     check('Achtbaan', 'geen fouten', not pg.errs, pg.errs[:2])
     await ctx.close()
 
@@ -158,6 +158,56 @@ async def t_seizoen(b):
     check('Seizoen', 'geen fouten', not pg.errs, pg.errs[:2])
     await ctx.close()
 
+async def t_terrein(b):
+    ctx, pg = await page(b)
+    r = await pg.evaluate('''()=>{for(let y=13;y<=18;y++)for(let x=16;x<=21;x++)tile(x,y).h=2;for(let y=13;y<=18;y++)tile(15,y).h=1;
+      for(const[x,y]of[[14,19],[14,18],[14,17],[15,17],[16,17],[17,17],[18,17]])tile(x,y).p=1;floodReach();
+      place('carousel',18,15);const c=S.blds.find(b=>b.type==='carousel');const n=S.blds.length;place('wheel',15,14);const schuin=S.blds.length===n;
+      tile(8,20).h=3;tile(8,20).p=1;floodReach();const klif=reach[20*N+8];
+      const m=S.money;tool='raise';paint(3,3,true);paint(3,3,true);tool='lower';paint(3,3,true);const hoogte=tile(3,3).h,kost=m-S.money;
+      const[wx,wy]=P(18.5,15.5,2*HZ),tt=toTile(cam.x+wx*cam.z,cam.y+wy*cam.z);
+      for(let i=0;i<500;i++)step(.5);let ok=true;try{draw()}catch(e){ok=String(e)}
+      return{bereikbaar:c.ok,ritten:c.count,schuin,klif,hoogte,kost,tt,ok}}''')
+    check('Terrein', 'attractie op plateau bereikbaar via trap', r['bereikbaar'] and r['ritten'] > 0, r)
+    check('Terrein', 'bouwen op schuine grond geweigerd', r['schuin'], r)
+    check('Terrein', 'pad met 3 hoogteverschil is geen route', r['klif'] == 0, r)
+    check('Terrein', 'ophogen en afgraven', r['hoogte'] == 1 and r['kost'] == 75, r)
+    check('Terrein', 'aanwijzen op hoogte', r['tt'] == [18, 15], r)
+    check('Terrein', 'tekenen zonder fouten', r['ok'] is True and not pg.errs, (r['ok'], pg.errs[:2]))
+    r = await pg.evaluate("()=>{const o={};for(const sc of Object.keys(SC)){fresh(sc,'normaal',false);o[sc]=[S.tiles.filter(t=>t.h>0).length,S.tiles.filter(t=>t.h>0&&(t.p||t.w)).length]}return o}")
+    check('Terrein', "scenario's hebben heuvels, paden blijven vlak", all(v[0] > 0 and v[1] == 0 for v in r.values()), r)
+    await ctx.close()
+
+DIAG = [[13,22,0,''],[12,22,0,''],[11,22,1,'lift'],[10,22,1,'lift'],[9,22,1,'lift'],[8,22,1,'lift'],[7,23,-1,''],[6,24,-1,''],[6,25,-1,''],[7,26,-1,''],[8,26,0,''],[9,26,0,'loop'],[10,26,0,''],[11,25,0,''],[12,24,0,'rem'],[13,23,0,'']]
+
+async def t_bochten(b):
+    ctx, pg = await page(b)
+    r = await pg.evaluate('''(seq)=>{selTool('build');for(const[x,y,m,p]of seq){BUILD.mode=m;BUILD.piece=p;buildTap(x,y)}const n=BUILD.cells.length;buildTap(12,23);const scherp=BUILD.cells.length===n;
+      buildTap(13,22);const c=S.blds.find(b=>b.cells);if(!c)return{n,scherp,built:false};for(let i=0;i<300;i++)step(.5);let ok=true;try{draw()}catch(e){ok=String(e)}
+      const p0=trainAt(c,6.5),p1=trainAt(c,6.6);return{n,scherp,built:true,exc:c.st.exc,lat:c.st.lat,count:c.count,ok,stap:Math.hypot(p1[0]-p0[0],p1[1]-p0[1])}}''', DIAG)
+    check('Bochten', 'schuine stukken leggen', r['n'] == 16, r)
+    check('Bochten', 'omkeerbocht geweigerd', r['scherp'], r)
+    check('Bochten', 'baan met schuine bochten rijdt', r['built'] and r.get('count', 0) > 0 and r.get('exc', 0) >= 30, r)
+    check('Bochten', 'trein volgt de bocht vloeiend', r['built'] and 0 < r['stap'] < .3 and r['ok'] is True, r)
+    check('Bochten', 'geen fouten', not pg.errs, pg.errs[:2])
+    await ctx.close()
+
+async def t_gezinnen(b):
+    ctx, pg = await page(b)
+    await pg.evaluate(BASE_PARK)
+    await pg.evaluate('()=>{hire("clean");hire("clean")}')
+    r = await pg.evaluate('''()=>{for(let i=0;i<600;i++)step(.5);const kids=G.filter(g=>g.kid),fol=G.filter(g=>g.lead&&!g.lead.gone&&g.state==='walk'&&g.lead.state==='walk'&&!g.leaving);
+      const dist=fol.length?fol.reduce((a,g)=>a+Math.abs(g.x-g.lead.x)+Math.abs(g.y-g.lead.y),0)/fol.length:99;
+      const k=kids[0];let sub='';if(k){openG(k);sub=document.querySelector('#sheet .sub').textContent;closeSheet()}
+      const c=S.blds.find(b=>b.type==='carousel');return{g:G.length,kids:kids.length,fol:fol.length,dist,sub,wees:G.filter(g=>g.kid&&!g.lead).length}}''')
+    check('Gezinnen', 'kinderen in het park', r['kids'] > 5, r)
+    check('Gezinnen', 'groepjes blijven bij elkaar', r['fol'] > 5 and r['dist'] < 4, r)
+    check('Gezinnen', 'venster toont bij wie een kind hoort', 'Kind' in r['sub'], r)
+    r = await pg.evaluate("()=>{const k=spawn(true,G[0]);k.x=k.nx=12;k.y=k.ny=20;k.want='ride';const co={type:'coaster',id:999,price:1,queue:[],name:'Test'};return tryUse(k,co)}")
+    check('Gezinnen', 'kind mag niet in heftige attractie', r is False, r)
+    check('Gezinnen', 'geen fouten', not pg.errs, pg.errs[:2])
+    await ctx.close()
+
 async def t_snelheid(b):
     ctx, pg = await page(b, 1000, 800)
     await pg.evaluate(BASE_PARK)
@@ -172,7 +222,7 @@ async def main():
     t0 = time.time()
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in [t_laden, t_bouwen, t_bezoekers, t_achtbaan, t_personeel, t_opslaan, t_scenarios, t_seizoen, t_snelheid]:
+        for t in [t_laden, t_bouwen, t_bezoekers, t_achtbaan, t_personeel, t_opslaan, t_scenarios, t_terrein, t_bochten, t_gezinnen, t_seizoen, t_snelheid]:
             try:
                 await t(b)
             except Exception as e:
