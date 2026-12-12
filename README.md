@@ -39,3 +39,25 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 Bediening: tik om te bouwen of te bekijken, sleep met het padgereedschap om paden te leggen, en schuif of zoom met twee vingers (of de muis en het scrollwiel).
 
 Je voortgang wordt opgeslagen in de localStorage van je browser. Gebruik een parkcode om een park naar een ander apparaat over te zetten.
+
+## Opbouw van de code
+
+| Bestand | Inhoud |
+|---|---|
+| `index.html` | De pagina: bovenbalk, speelveld, vensters en werkbalk |
+| `style.css` | Alle opmaak |
+| `core.js` | Constanten, soorten gebouwen, scenario's, spelstand, opslaan en laden |
+| `sound.js` | Kermismuziek en geluidseffecten |
+| `sim.js` | Bezoekers, attracties, personeel, weer, geld, onderzoek en prijzen |
+| `draw.js` | Tekenen van landschap, gebouwen, achtbanen, nacht, weer en vuurwerk |
+| `ui.js` | Werkbalk, vensters, achtbaanbouwer, invoer, uitleg en kaartje |
+| `main.js` | Opstarten |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installeren als app en offline spelen |
+| `test_spel.py` | Automatische testset (49 controles) |
+
+## Testen
+
+```
+pip install playwright && playwright install chromium
+python3 test_spel.py
+```
