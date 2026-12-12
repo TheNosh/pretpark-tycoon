@@ -27,9 +27,9 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 - **Water:** graaf meren; een pad over water wordt een brug. Nieuwe attractie: wildwaterbaan.
 - **Team:** schoonmakers, monteurs, entertainers (een beer die wachtrijen vrolijk houdt) en beveiligers tegen vandalisme.
 - **Prijzen en vuurwerk:** aan het eind van elk seizoen worden prijzen uitgereikt met een bonus. Een vuurwerkshow koop je onder Park.
-- **Opslaan en delen:** geef je park een naam, gebruik drie opslagplekken en deel je park via een code.
+- **Spellen:** zoveel parken als je wilt, elk automatisch opgeslagen. Je kunt laden, een kopie opslaan, wissen, een nieuw park beginnen en een park delen via een code.
 - **Doel:** 200 bezoekers tegelijk en een waardering van 600 vóór eind oktober van jaar 1.
 
 Bediening: tik om te bouwen of te bekijken, sleep met het padgereedschap om paden te leggen, en schuif of zoom met twee vingers (of de muis en het scrollwiel).
 
-Je voortgang wordt opgeslagen in de localStorage van je browser.
+Je voortgang wordt opgeslagen in de localStorage van je browser. Gebruik een parkcode om een park naar een ander apparaat over te zetten.

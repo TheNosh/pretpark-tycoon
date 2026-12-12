@@ -89,6 +89,7 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
     <button class="parkbtn" id="thBtn">Mening</button>
     <button class="parkbtn" id="finBtn">Geld</button>
     <button class="parkbtn" id="parkBtn">Park</button>
+    <button class="parkbtn" id="svBtn">Spellen</button>
   </div>
   <div id="toast"></div>
   <div id="builder" hidden>
@@ -124,7 +125,7 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 .tlist{display:grid;gap:2px;margin-top:6px}
 .trow{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
 .trow b{font-size:17px;color:var(--red);text-align:right}
-@media(max-width:420px){.parkbtn{padding:0 9px}.seg button{min-width:38px}}
+@media(max-width:420px){.ctrl{gap:4px;right:6px}.parkbtn{padding:0 7px;font-size:13.5px}.seg button{min-width:33px;font-size:12px}}
 </style>
   <section id="sheet" hidden></section>
   <div id="banner" hidden></div>
@@ -154,6 +155,11 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 .mb i{display:block;height:7px;border-radius:4px;margin:2px 0;min-width:2px}
 .mb .in{background:#2f9a4c}.mb .out{background:var(--red)}
 .pos{color:#2f9a4c}.ng{color:var(--red)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.srow.cur .si b{color:var(--red)}
+.si{flex:1 1 180px}.si b{display:block;font-size:16px}.si small{display:block;font-size:12.5px;opacity:.75;line-height:1.35}
+.sb{display:flex;gap:6px}.tag{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:6px 10px}
+.lbl{display:block;font-size:13px;opacity:.75;margin-top:4px}
 .legend{font-size:12.5px;opacity:.8;margin:2px 0 6px}
 input,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
 .pname{width:calc(100% - 44px);font-size:24px;font-weight:700;border:0;border-bottom:2px dashed var(--line);background:none;padding:2px 0}
@@ -229,7 +235,7 @@ const fmt=v=>(Math.abs(v%1)>.001?eur2:eur0).format(v);
 const KEY='pretpark-tycoon-v1';
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 
-let BUILD={cells:[],hs:[],mode:0,pt:[],piece:''},FX=[],fwT=0,lastVand=-99,curSlot=1,hasAtm=false,S,G=[],ST=[],gid=0,adj=[],byId=new Map(),reach=new Uint8Array(N*N),rating=500,speed=1,tool='look',sel=null,hover=null,realT=0,feedT=-9;
+let BUILD={cells:[],hs:[],mode:0,pt:[],piece:''},FX=[],fwT=0,lastVand=-99,hasAtm=false,S,G=[],ST=[],gid=0,adj=[],byId=new Map(),reach=new Uint8Array(N*N),rating=500,speed=1,tool='look',sel=null,hover=null,realT=0,feedT=-9;
 const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
 const tile=(x,y)=>S.tiles[y*N+x];
 const hash=(x,y)=>(((x+1)*73856093)^((y+1)*19349663))>>>0;
@@ -241,13 +247,21 @@ function fresh(){
   for(let x=ENT.x-4;x<=ENT.x+4;x++)tile(x,N-8).p=1;
   for(let i=0;i<110;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;const t=tile(x,y);if(!t.p&&Math.abs(x-ENT.x)>1)t.t=1}
 }
-try{curSlot=+localStorage.getItem('pretpark-slot')||1}catch(e){}
-const slotKey=n=>n===1?KEY:KEY+'-'+n;
+const IDX='pretpark-saves',CURK='pretpark-cur',DK=id=>'pretpark-save-'+id;let curId=null,saveWarn=0;
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function idx(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
+function setIdx(a){try{localStorage.setItem(IDX,JSON.stringify(a))}catch(e){}}
+const meta=(id,s,at)=>({id,name:s.name||'Mijn pretpark',at,day:s.day,month:s.month,year:s.year,money:Math.round(s.money),total:s.total||0});
+function migrate(){try{if(localStorage.getItem(IDX)!==null)return;const a=[];let old=+localStorage.getItem('pretpark-slot')||1,cur=null;
+  for(let n=1;n<=3;n++){const raw=localStorage.getItem(n===1?KEY:KEY+'-'+n);if(!raw)continue;let o;try{o=JSON.parse(raw)}catch(e){continue}const id=newId()+n;localStorage.setItem(DK(id),raw);a.push(meta(id,o,Date.now()-n*1000));if(n===old)cur=id}
+  setIdx(a);if(cur||a[0])localStorage.setItem(CURK,cur||a[0].id)}catch(e){}}
+function writeSave(id,data,m){localStorage.setItem(DK(id),data);const a=idx().filter(x=>x.id!==id);a.push(m);setIdx(a)}
+
 function serial(){return{...S,blds:S.blds.map(b=>({id:b.id,type:b.type,x:b.x,y:b.y,price:b.price,name:b.name,count:b.count,inc:b.inc,rel:b.rel,broken:b.broken,cells:b.cells,hs:b.hs,pt:b.pt,spent:b.spent,bcost:b.bcost,vandal:b.vandal}))}}
-function save(){try{localStorage.setItem(slotKey(curSlot),JSON.stringify(serial()))}catch(e){}}
-function slotInfo(n){try{const s=JSON.parse(localStorage.getItem(slotKey(n)));if(s&&s.tiles)return s}catch(e){}return null}
+function save(){if(!curId)curId=newId();try{writeSave(curId,JSON.stringify(serial()),meta(curId,S,Date.now()));localStorage.setItem(CURK,curId)}catch(e){if(!saveWarn){saveWarn=1;toast('Opslaan mislukt: het geheugen van de browser is vol. Wis een oud spel.')}}}
+
 function adopt(s){if(!(s&&s.tiles&&s.tiles.length===N*N&&Array.isArray(s.blds)))return false;S=s;S.mech=S.mech||0;S.staff=S.staff||0;S.ent=S.ent||0;S.sec=S.sec||0;S.name=S.name||'Mijn pretpark';S.awards=S.awards||[];S.ys=S.ys||{hap:0,n:0,lit:0,peak:0};S.loan=S.loan||0;S.camp=Object.assign({park:0,free:0,food:0},S.camp||{});S.fin=S.fin||{cur:{},hist:[]};S.wx=S.wx||{t:'zon',temp:15};S.res=S.res||{done:RES.slice(),pts:0,lvl:1};if(!S.res.done.includes('flume')&&S.res.done.length>=10&&!s.awards)S.res.done.push('flume');S.dCost=S.dCost||0;S.blds=S.blds.filter(b=>T[b.type]);S.blds.forEach(b=>{Object.assign(b,{queue:[],riders:[],run:false,timer:0,anim:R(10),claim:0});if(b.rel==null)b.rel=100;b.spent=b.spent||0;if(b.cells)b.st=coasterStats(b.cells,b.hs,b.pt)});return true}
-function load(){try{return adopt(JSON.parse(localStorage.getItem(slotKey(curSlot))))}catch(e){}return false}
+function load(){migrate();try{curId=localStorage.getItem(CURK)||(idx().sort((a,b)=>b.at-a.at)[0]||{}).id||null;if(!curId)return false;return adopt(JSON.parse(localStorage.getItem(DK(curId))))}catch(e){}return false}
 function rebuild(){
   byId=new Map(S.blds.map(b=>[b.id,b]));
   adj=Array.from({length:N*N},()=>[]);
@@ -301,7 +315,7 @@ const snd=(()=>{let ac=null,mus,sfx,rainSrc=null,rainG=null,mi=0,bi=0,mt=0,bt=0,
     else if(!on&&rainSrc){const s=rainSrc;rainG.gain.linearRampToValueAtTime(0,ac.currentTime+1.5);setTimeout(()=>{try{s.stop()}catch(e){}},1700);rainSrc=null}}
   function boom(){if(!ok())return;const t=ac.currentTime,len=ac.sampleRate*.7|0,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=700;g.gain.value=.45;src.connect(f);f.connect(g);g.connect(sfx);src.start(t);note(40,t,.5,'sine',.3,sfx)}
   function set(k,v){pref[k]=v;savep();if(!ac)return;if(k==='m')mus.gain.value=v?.07:0;else sfx.gain.value=v?.5:0}
-  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save();if(ac)document.hidden?ac.suspend():ac.resume()});
   document.addEventListener('pointerdown',init,{capture:true});
   return{init,cash,fix,tada,brk,scream,rain,boom,set,pref}})();
 
@@ -803,21 +817,29 @@ function openPark(){sel={park:1};sheet.innerHTML=`<button class="x" data-act="cl
  <div class="row"><span>Kermismuziek</span><button class="btn" data-act="mus" id="musb"></button></div>
  <div class="row"><span>Geluidseffecten</span><button class="btn" data-act="sfx" id="sfxb"></button></div>
  <p class="help">Leg paden vanaf de ingang en bouw attracties en kraampjes direct naast een pad. Een rood uitroepteken betekent dat bezoekers er niet bij kunnen. Attracties slijten en gaan soms kapot: monteurs repareren en onderhouden ze. Bloemen en fonteinen maken bezoekers blij. Te hoge prijzen schrikken bezoekers af; te heftige ritten maken ze misselijk.</p>
- <h4>Opslagplekken</h4>
- <div id="slots"></div>
- <h4>Park delen</h4>
- <p class="help" style="margin:2px 0 6px">Maak een code en plak die op een ander apparaat om daar verder te spelen.</p>
- <div class="btns" style="margin:0 0 6px"><button class="btn" data-act="mkcode">Code maken</button><button class="btn" data-act="cpcode">Kopiëren</button><button class="btn" data-act="ldcode">Code inladen</button></div>
- <textarea id="pcode" rows="3" placeholder="Plak hier een parkcode"></textarea><div id="imp"></div>
- <div class="btns" id="nw"><button class="btn" data-act="new">Nieuw park beginnen</button></div>`;sheet.hidden=false;
-  const pn=$('pname');pn.value=S.name;pn.addEventListener('input',()=>{S.name=pn.value.trim()||'Mijn pretpark';updHeader()});pn.addEventListener('change',save);$('slots').innerHTML=slotsHtml();live()}
-function slotsHtml(){let h='';for(let n=1;n<=3;n++){const si=n===curSlot?S:slotInfo(n);h+=`<div class="row"><span>Plek ${n}${n===curSlot?' · <b>speel je nu</b>':''}<br><small>${si?esc(si.name||'Mijn pretpark')+' · '+si.day+' '+MS[si.month||0]+' jaar '+si.year+' · '+eur0.format(si.money):'leeg'}</small></span>${n===curSlot?'':`<button class="btn" data-act="slot${n}">${si?'Spelen':'Nieuw park'}</button>`}</div>`}return h}
+ <p class="help">Opslaan, laden, nieuwe parken en delen vind je onder de knop <b>Spellen</b> bovenin.</p>`;sheet.hidden=false;
+  const pn=$('pname');pn.value=S.name;pn.addEventListener('input',()=>{S.name=pn.value.trim()||'Mijn pretpark';updHeader()});pn.addEventListener('change',save);live()}
+const when=t=>new Date(t).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function openSaves(){sel={sv:1};sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Spellen</h3><p class="sub">Je parken worden automatisch opgeslagen in deze browser</p>
+  <label class="lbl" for="pname2">Naam van dit park</label><input id="pname2" class="pname" maxlength="30">
+  <div class="btns"><button class="btn red" data-act="sv-new">Nieuw park</button><button class="btn" data-act="sv-copy">Kopie opslaan</button><button class="btn" data-act="sv-now">Nu opslaan</button></div>
+  <h4>Al je parken</h4><div id="svlist"></div>
+  <h4>Park delen</h4><p class="help" style="margin:2px 0 6px">Maak een code van dit park en plak die op een ander apparaat. Een ingeladen code wordt een nieuw spel; er wordt niets overschreven.</p>
+  <div class="btns" style="margin:0 0 6px"><button class="btn" data-act="mkcode">Code maken</button><button class="btn" data-act="cpcode">Kopiëren</button><button class="btn" data-act="ldcode">Code inladen</button></div>
+  <textarea id="pcode" rows="3" placeholder="Plak hier een parkcode"></textarea><div class="live"></div>`;sheet.hidden=false;
+  const pn=$('pname2');pn.value=S.name;pn.addEventListener('input',()=>{S.name=pn.value.trim()||'Mijn pretpark';updHeader()});pn.addEventListener('change',()=>{save();renderSaves()});save();renderSaves()}
+function renderSaves(conf){const el=$('svlist');if(!el)return;const a=idx().sort((x,y)=>y.at-x.at);
+  el.innerHTML=a.map(m=>{const cur=m.id===curId;return`<div class="srow${cur?' cur':''}"><div class="si"><b>${esc(m.name)}</b><small>${m.day} ${MS[m.month||0]} jaar ${m.year} · ${eur0.format(m.money)} · ${m.total} bezoekers<br>opgeslagen ${when(m.at)}</small></div><div class="sb">${cur?'<span class="tag">Speel je nu</span>':conf===m.id?`<button class="btn red" data-act="sv-delyes:${m.id}">Echt wissen</button><button class="btn" data-act="sv-delno">Nee</button>`:`<button class="btn red" data-act="sv-load:${m.id}">Laden</button><button class="btn" data-act="sv-del:${m.id}">Wissen</button>`}</div></div>`}).join('')||'<p class="help">Nog geen opgeslagen parken.</p>'}
+function loadSave(id){save();curId=id;try{localStorage.setItem(CURK,id)}catch(e){}G=[];FX=[];fwT=0;if(!load()){fresh();save()}initPark();openSaves();toast('Geladen: '+S.name)}
+function newGame(){save();curId=newId();G=[];FX=[];fwT=0;fresh();S.name='Park '+(idx().length+1);save();initPark();openSaves();toast('Nieuw park gestart: '+S.name)}
+function saveCopy(){save();const id=newId(),c=serial();c.name=(S.name+' (kopie)').slice(0,30);try{writeSave(id,JSON.stringify(c),meta(id,c,Date.now()-1));toast('Kopie opgeslagen. Je speelt verder in '+S.name)}catch(e){toast('Opslaan mislukt: het geheugen is vol')}renderSaves()}
+function delSave(id){try{localStorage.removeItem(DK(id))}catch(e){}setIdx(idx().filter(x=>x.id!==id));renderSaves();toast('Spel gewist')}
 function initPark(){rebuild();floodReach();ST=[];for(const k in CREW)for(let i=0;i<crewN(k);i++)spawnStaff(k);updCrew();showCat(cat);centerCam();snd.rain(S.wx.t==='regen');updHeader()}
-function switchSlot(n){save();curSlot=n;try{localStorage.setItem('pretpark-slot',n)}catch(e){}G=[];FX=[];fwT=0;if(!load()){fresh();save()}initPark();openPark();toast('Plek '+n+': '+S.name)}
+
 async function exportCode(){const json=JSON.stringify(serial());try{if(window.CompressionStream){const st=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw')),buf=new Uint8Array(await new Response(st).arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));return'PT1.'+btoa(bin)}}catch(e){}return'PT0.'+btoa(unescape(encodeURIComponent(json)))}
 async function importCode(code){code=code.trim().replace(/\s/g,'');const tag=code.slice(0,4),bin=atob(code.slice(4));let json;
   if(tag==='PT1.'){const st=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'));json=await new Response(st).text()}else if(tag==='PT0.')json=decodeURIComponent(escape(bin));else throw new Error('code');return JSON.parse(json)}
-let pendImport=null;
+
 function bars(rows){return rows.map(([l,v,c])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div></div>`).join('')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function live(){if(!sel)return;const el=sheet.querySelector('.live');if(!el)return;
@@ -866,12 +888,16 @@ sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.datas
   else if(a==='l-'){if(!S.loan)return;if(S.money<5000)return toast('Niet genoeg geld om af te lossen');S.loan-=5000;S.money-=5000;toast('€ 5.000 afgelost');live()}
   else if(a.startsWith('c-')){const k=a.slice(2),c=CAMP[k];if(S.camp[k])return toast('Deze campagne loopt al');if(S.money<c.cost)return toast('Niet genoeg geld');spend('reclame',c.cost);S.camp[k]=c.days;toast(c.name+' gestart');live()}
   else if(a==='fw'){if(S.fwPend||fwT>0)return;if(S.money<800)return toast('Niet genoeg geld');spend('vuurwerk',800);if(darkness()>.6)startShow();else{S.fwPend=true;toast('Het vuurwerk begint zodra het donker is')}live()}
-  else if(a.startsWith('slot')){switchSlot(+a.slice(4))}
+  else if(a==='sv-new')newGame();
+  else if(a==='sv-copy')saveCopy();
+  else if(a==='sv-now'){save();renderSaves();toast('Opgeslagen')}
+  else if(a.startsWith('sv-load:'))loadSave(a.slice(8));
+  else if(a.startsWith('sv-delyes:'))delSave(a.slice(10));
+  else if(a.startsWith('sv-del:'))renderSaves(a.slice(7));
+  else if(a==='sv-delno')renderSaves();
   else if(a==='mkcode'){exportCode().then(c=>{$('pcode').value=c;toast('Code gemaakt · '+Math.round(c.length/1000)+' kB')})}
   else if(a==='cpcode'){const v=$('pcode').value;if(!v)return toast('Maak eerst een code');navigator.clipboard.writeText(v).then(()=>toast('Code gekopieerd'),()=>{$('pcode').select();toast('Selecteer de code en kopieer hem zelf')})}
-  else if(a==='ldcode'){importCode($('pcode').value).then(o=>{if(!o||!o.tiles||o.tiles.length!==N*N)throw 0;pendImport=o;$('imp').innerHTML=`<div class="warn">Dit vervangt het park op plek ${curSlot} door “${esc(o.name||'Mijn pretpark')}”. Doorgaan?</div><div class="btns"><button class="btn red" data-act="impyes">Ja, inladen</button><button class="btn" data-act="impno">Nee</button></div>`}).catch(()=>toast('Deze code klopt niet'))}
-  else if(a==='impno'){pendImport=null;$('imp').innerHTML=''}
-  else if(a==='impyes'){if(pendImport&&adopt(pendImport)){G=[];FX=[];initPark();save();openPark();toast('Park ingeladen: '+S.name)}pendImport=null}
+  else if(a==='ldcode'){importCode($('pcode').value).then(o=>{if(!o||!o.tiles||o.tiles.length!==N*N)throw 0;save();if(idx().some(m=>m.name===(o.name||'Mijn pretpark')))o.name=((o.name||'Mijn pretpark')+' (ingeladen)').slice(0,30);const id=newId();writeSave(id,JSON.stringify(o),meta(id,o,Date.now()));loadSave(id);toast('Park ingeladen als nieuw spel: '+(o.name||'Mijn pretpark'))}).catch(()=>toast('Deze code klopt niet'))}
   else if(a==='r-'){S.res.lvl=Math.max(0,S.res.lvl-1);live()}
   else if(a==='r+'){S.res.lvl=Math.min(3,S.res.lvl+1);live()}
   else if(a==='mus'){snd.init();snd.set('m',snd.pref.m?0:1);live()}
@@ -881,6 +907,7 @@ sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.datas
   else if(a==='yes'){G=[];ST=[];fresh();updCrew();showCat(cat);snd.rain(false);rebuild();floodReach();save();closeSheet();centerCam();toast('Nieuw park, veel succes!')}
 });
 $('parkBtn').onclick=()=>sel&&sel.park?closeSheet():openPark();
+$('svBtn').onclick=()=>sel&&sel.sv?closeSheet():openSaves();
 $('finBtn').onclick=()=>sel&&sel.fin?closeSheet():openFin();
 $('thBtn').onclick=()=>sel&&sel.th?closeSheet():openThoughts();
 
