@@ -4,6 +4,8 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 
 ## Spelen
 
+- **Als app:** open de GitHub-link op je telefoon en kies *Zet op beginscherm* (iPhone, Safari) of *App installeren* (Android, Chrome). Daarna werkt het ook offline.
+
 - Open `index.html` in je browser, of
 - zet GitHub Pages aan (Settings → Pages → branch `main`, map `/root`) en speel via `https://thenosh.github.io/pretpark-tycoon/`.
 
@@ -28,7 +30,11 @@ Een pretparkspel in de stijl van RollerCoaster Tycoon dat in de browser draait, 
 - **Team:** schoonmakers, monteurs, entertainers (een beer die wachtrijen vrolijk houdt) en beveiligers tegen vandalisme.
 - **Prijzen en vuurwerk:** aan het eind van elk seizoen worden prijzen uitgereikt met een bonus. Een vuurwerkshow koop je onder Park.
 - **Spellen:** zoveel parken als je wilt, elk automatisch opgeslagen. Je kunt laden, een kopie opslaan, wissen, een nieuw park beginnen en een park delen via een code.
-- **Doel:** 200 bezoekers tegelijk en een waardering van 600 vóór eind oktober van jaar 1.
+- **Scenario's:** Groene weide, Zonnig strand, Diep bos en Woestijn, elk met een eigen kaart, eigen weer en een eigen doel.
+- **Moeilijkheid:** makkelijk, normaal of moeilijk (startgeld, kosten en hoe kritisch bezoekers zijn).
+- **Uitdagingen:** 12 tussendoelen met een geldbeloning.
+- **Uitleg voor beginners** en een **kaartje** rechtsboven om snel door je park te gaan.
+- **Achtbanen:** 1 tot 3 treinen, 6 kleuren en een grafiek van snelheid en hoogte.
 
 Bediening: tik om te bouwen of te bekijken, sleep met het padgereedschap om paden te leggen, en schuif of zoom met twee vingers (of de muis en het scrollwiel).
 

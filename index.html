@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pretpark Tycoon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e23b2e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pretpark">
 <meta name="claude:search" content="Een pretpark-bouwspel in de stijl van RollerCoaster Tycoon. Je legt paden en bouwt attracties zoals een achtbaan, reuzenrad, draaimolen, spookhuis en botsauto's, plus kraampjes, toiletten en prullenbakken. Bezoekers lopen rond, betalen en laten weten wat ze vinden. Kleurrijke isometrische kermisstijl met geld, prijzen, schoonmakers en parkwaardering; ook wel theme park tycoon of pretparksimulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -52,7 +58,12 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 .seg button.on{background:var(--yellow);color:#22190f}
 .parkbtn{border:0;background:var(--panel);border-radius:12px;height:44px;padding:0 14px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #feed{position:absolute;left:10px;top:16px;z-index:1;display:grid;gap:4px;max-width:min(330px,calc(100% - 230px));pointer-events:none}
-@media(max-width:560px){#feed{top:68px;max-width:calc(100% - 20px)}}
+@media(max-width:560px){#feed{top:68px;max-width:calc(100% - 132px)}}
+#mini{position:absolute;right:10px;top:68px;width:112px;height:60px;z-index:2;background:rgba(20,40,20,.55);border-radius:10px;cursor:pointer;touch-action:none}
+#tut{position:absolute;left:10px;top:68px;z-index:3;width:min(380px,calc(100% - 136px));background:var(--panel);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);border-left:5px solid var(--yellow)}
+#tut p{margin:0 0 6px;font-size:14.5px;line-height:1.35}
+#tut .tb{display:flex;justify-content:space-between;align-items:center;gap:8px}#tut small{opacity:.7}#tut .btn{min-height:36px;padding:0 12px;font-size:14px}
+#stage.tuton #feed{display:none}
 .th{background:rgba(255,253,247,.92);color:#22190f;border-radius:10px;padding:5px 9px;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.18);animation:pop .25s ease-out}
 .th b{font-weight:600;color:var(--red)}
 @keyframes pop{from{transform:translateY(-4px);opacity:0}}
@@ -80,6 +91,8 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 <div id="stage">
   <canvas id="cv"></canvas>
   <div id="feed" aria-live="polite"></div>
+  <div id="tut" hidden><p id="tutt"></p><div class="tb"><small id="tuts"></small><button class="btn" id="tutx">Overslaan</button></div></div>
+  <canvas id="mini" aria-label="Kaart van het park: tik om erheen te gaan"></canvas>
   <div class="ctrl">
     <div class="seg" role="group" aria-label="Snelheid">
       <button data-sp="0" aria-label="Pauze">❚❚</button>
@@ -155,11 +168,18 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 .mb i{display:block;height:7px;border-radius:4px;margin:2px 0;min-width:2px}
 .mb .in{background:#2f9a4c}.mb .out{background:var(--red)}
 .pos{color:#2f9a4c}.ng{color:var(--red)}
+.scg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.scb{color:var(--ink);text-align:left;border:2px solid transparent;border-radius:12px;background:var(--soft);padding:8px 10px;display:grid;gap:2px}
+.scb.on{border-color:var(--red);background:light-dark(#fff,#3a2f27)}.scb b{font-size:15px}.scb small{font-size:12px;opacity:.8;line-height:1.3}.scb .gl{opacity:1;color:var(--red)}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px}.chk input{width:20px;height:20px}
+.ng{background:light-dark(#fff8ec,#211c18);border-radius:14px;padding:4px 10px 10px;margin:8px 0}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .srow.cur .si b{color:var(--red)}
 .si{flex:1 1 180px}.si b{display:block;font-size:16px}.si small{display:block;font-size:12.5px;opacity:.75;line-height:1.35}
 .sb{display:flex;gap:6px}.tag{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:6px 10px}
 .lbl{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.graph{width:100%;height:90px;background:var(--soft);border-radius:10px;margin-top:8px}
+.sw{display:flex;gap:6px}.sw{flex-wrap:wrap;justify-content:flex-end}.sw button{width:36px;height:36px;border-radius:50%;border:3px solid}
 .legend{font-size:12.5px;opacity:.8;margin:2px 0 6px}
 input,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
 .pname{width:calc(100% - 44px);font-size:24px;font-weight:700;border:0;border-bottom:2px dashed var(--line);background:none;padding:2px 0}
@@ -209,7 +229,25 @@ T.fries.buy=1.1;T.ice.buy=.7;T.drink.buy=.5;T.look.short='Bekijk';T.swing.short=
 const RES=['ice','wheel','balloon','ghost','fountain','atm','shop','swing','coaster','drop','flume'],RESB=[0,40,80,150];
 const locked=k=>RES.includes(k)&&!S.res.done.includes(k),resCur=()=>RES.find(k=>!S.res.done.includes(k)),resNeed=k=>Math.round(T[k].cost*.6);
 const INC=[['entree','Entree'],['ritten','Attracties'],['kramen','Kramen en winkels'],['prijzen','Prijzen']],COST=[['bouw','Bouwen'],['lonen','Personeel'],['onderhoud','Onderhoud'],['inkoop','Inkoop kramen'],['rente','Rente'],['reclame','Reclame'],['onderzoek','Onderzoek'],['vuurwerk','Vuurwerk']];
-const MS=['mrt','apr','mei','jun','jul','aug','sep','okt'];const WXN={zon:'Zonnig',bewolkt:'Bewolkt',regen:'Regen'};
+const MS=['mrt','apr','mei','jun','jul','aug','sep','okt'];const SC={weide:{name:'Groene weide',desc:'Gras, wat bomen en een pad. Het klassieke begin.',goal:'200 bezoekers tegelijk en waardering 600 vóór eind oktober jaar 1',Y:1,money:12000,tp:0,rp:1},
+  strand:{name:'Zonnig strand',desc:'Zee aan de linkerkant, warm en weinig regen.',goal:'300 bezoekers tegelijk en waardering 650 vóór eind oktober jaar 2',Y:2,money:15000,tp:4,rp:.7},
+  bos:{name:'Diep bos',desc:'Overal bomen. Eerst ruimte maken.',goal:'Waardering 700 en 6 attracties vóór eind oktober jaar 1',Y:1,money:10000,tp:-1,rp:1.1},
+  woestijn:{name:'Woestijn',desc:'Heet en droog: bezoekers krijgen snel dorst.',goal:'€ 40.000 eigen vermogen (kas min lening) vóór eind oktober jaar 2',Y:2,money:14000,tp:7,rp:.25}};
+const DF={makkelijk:{name:'Makkelijk',m:1.5,c:.8,p:1.2,s:1.15},normaal:{name:'Normaal',m:1,c:1,p:1,s:1},moeilijk:{name:'Moeilijk',m:.7,c:1.25,p:.85,s:.9}};
+const DD=()=>DF[S.diff]||DF.normaal,SCN=()=>SC[S.sc]||SC.weide;
+function goalParts(){const sc=S.sc||'weide',rides=S.blds.filter(b=>T[b.type].kind==='ride'&&b.ok).length;
+  if(sc==='strand')return[['Bezoekers',G.length,300],['Waardering',rating,650]];
+  if(sc==='bos')return[['Waardering',rating,700],['Attracties',rides,6]];
+  if(sc==='woestijn')return[['Eigen vermogen',Math.round(S.money-S.loan),40000]];
+  return[['Bezoekers',G.length,200],['Waardering',rating,600]]}
+const CHL=[['ride','Eerste attractie','Bouw een attractie die bezoekers kunnen bereiken',500],['g50','Gezellige drukte','50 bezoekers tegelijk in het park',1000],['g150','Volle bak','150 bezoekers tegelijk in het park',2000],
+  ['c30','Kriebels in je buik','Bouw een eigen achtbaan met spanning 30 of meer',2500],['c45','Adrenaline','Bouw een eigen achtbaan met spanning 45 of meer',4000],['loop','Over de kop','Bouw een eigen achtbaan met een looping',1500],
+  ['r800','Topwaardering','Haal een waardering van 800',3000],['team','Compleet team','Neem van elk soort personeel minstens één aan',1000],['water','Waterpret','Graaf een meer van minstens 10 tegels',800],
+  ['fw','Knallend feest','Geef een vuurwerkshow',500],['res','Uitvinder','Onderzoek alles',5000],['rich','Rijk','Heb € 50.000 in kas',2000]];
+function chCheck(){const done=S.ch||(S.ch=[]),cu=S.blds.filter(b=>b.cells),mx=Math.max(0,...cu.map(b=>b.st.exc)),rides=S.blds.filter(b=>T[b.type].kind==='ride'&&b.ok).length;
+  const ok={ride:rides>0,g50:G.length>=50,g150:G.length>=150,c30:mx>=30,c45:mx>=45,loop:cu.some(b=>b.st.inv>0),r800:rating>=800,team:Object.keys(CREW).every(k=>crewN(k)>0),water:S.tiles.filter(t=>t.wd).length>=10,fw:!!S.fwDone,res:!resCur(),rich:S.money>=50000};
+  for(const[id,n,,rw]of CHL)if(!done.includes(id)&&ok[id]){done.push(id);earn('prijzen',rw);snd.tada();toast('Uitdaging gehaald: '+n+' · +'+eur0.format(rw))}}
+const WXN={zon:'Zonnig',bewolkt:'Bewolkt',regen:'Regen'};
 const CREW={clean:{name:'Schoonmakers',one:'Schoonmaker',cost:300,wage:30,job:'ruimen afval op, maken vernielingen heel',shirt:'#2f9a4c'},mech:{name:'Monteurs',one:'Monteur',cost:400,wage:38,job:'repareren attracties',shirt:'#f08a1e'},ent:{name:'Entertainers',one:'Entertainer',cost:250,wage:25,job:'maken bezoekers en wachtrijen vrolijk',shirt:'#8b5a2b'},sec:{name:'Beveiligers',one:'Beveiliger',cost:350,wage:35,job:'houden vandalen tegen',shirt:'#24406b'}};
 const CF={clean:'staff',mech:'mech',ent:'ent',sec:'sec'};
 const crewN=k=>S[CF[k]]||0;
@@ -240,13 +278,20 @@ const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
 const tile=(x,y)=>S.tiles[y*N+x];
 const hash=(x,y)=>(((x+1)*73856093)^((y+1)*19349663))>>>0;
 
-function fresh(){
+function fresh(sc,diff,tut){sc=SC[sc]?sc:'weide';diff=DF[diff]?diff:'normaal';
   const tiles=[];for(let i=0;i<N*N;i++)tiles.push({p:0,b:-1,t:0,l:0});
   S={tiles,blds:[],nid:1,money:12000,fee:8,day:1,month:0,year:1,clock:0,total:0,staff:0,mech:0,loan:0,camp:{park:0,free:0,food:0},dInc:0,dCost:0,yInc:0,yCost:0,goal:0,fin:{cur:{},hist:[]},wx:{t:'zon',temp:12},res:{done:[],pts:0,lvl:1},ent:0,sec:0,name:'Mijn pretpark',awards:[],ys:{hap:0,n:0,lit:0,peak:0}};
+  S.sc=sc;S.diff=diff;S.money=Math.round(SC[sc].money*DF[diff].m);S.ch=[];
   for(let y=N-1;y>=N-8;y--)tile(ENT.x,y).p=1;
   for(let x=ENT.x-4;x<=ENT.x+4;x++)tile(x,N-8).p=1;
-  for(let i=0;i<110;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;const t=tile(x,y);if(!t.p&&Math.abs(x-ENT.x)>1)t.t=1}
+  const free=(x,y)=>{const t=tile(x,y);return!t.p&&!t.w&&Math.abs(x-ENT.x)>1};
+  if(sc==='strand'){for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y),edge=4+Math.round(Math.sin(y*.5)*1.2);if(x<=edge)t.w=1;else if(x<=edge+3)t.g=1}for(let i=0;i<40;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(free(x,y))tile(x,y).t=1}}
+  else if(sc==='bos'){for(let i=0;i<480;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(free(x,y))tile(x,y).t=1}}
+  else if(sc==='woestijn'){for(const t of S.tiles)t.g=1;for(let i=0;i<45;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(free(x,y))tile(x,y).t=1}}
+  else for(let i=0;i<110;i++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(free(x,y))tile(x,y).t=1}
+  S.wx={t:'zon',temp:12+SC[sc].tp};S.clock=DAY*.15;if(tut!==false){S.tut=0;S.tutP=S.tiles.filter(t=>t.p).length}else S.tut=-1;
 }
+
 const IDX='pretpark-saves',CURK='pretpark-cur',DK=id=>'pretpark-save-'+id;let curId=null,saveWarn=0;
 const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function idx(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
@@ -257,10 +302,10 @@ function migrate(){try{if(localStorage.getItem(IDX)!==null)return;const a=[];let
   setIdx(a);if(cur||a[0])localStorage.setItem(CURK,cur||a[0].id)}catch(e){}}
 function writeSave(id,data,m){localStorage.setItem(DK(id),data);const a=idx().filter(x=>x.id!==id);a.push(m);setIdx(a)}
 
-function serial(){return{...S,blds:S.blds.map(b=>({id:b.id,type:b.type,x:b.x,y:b.y,price:b.price,name:b.name,count:b.count,inc:b.inc,rel:b.rel,broken:b.broken,cells:b.cells,hs:b.hs,pt:b.pt,spent:b.spent,bcost:b.bcost,vandal:b.vandal}))}}
+function serial(){return{...S,blds:S.blds.map(b=>({id:b.id,type:b.type,x:b.x,y:b.y,price:b.price,name:b.name,count:b.count,inc:b.inc,rel:b.rel,broken:b.broken,cells:b.cells,hs:b.hs,pt:b.pt,trains:b.trains,col:b.col,spent:b.spent,bcost:b.bcost,vandal:b.vandal}))}}
 function save(){if(!curId)curId=newId();try{writeSave(curId,JSON.stringify(serial()),meta(curId,S,Date.now()));localStorage.setItem(CURK,curId)}catch(e){if(!saveWarn){saveWarn=1;toast('Opslaan mislukt: het geheugen van de browser is vol. Wis een oud spel.')}}}
 
-function adopt(s){if(!(s&&s.tiles&&s.tiles.length===N*N&&Array.isArray(s.blds)))return false;S=s;S.mech=S.mech||0;S.staff=S.staff||0;S.ent=S.ent||0;S.sec=S.sec||0;S.name=S.name||'Mijn pretpark';S.awards=S.awards||[];S.ys=S.ys||{hap:0,n:0,lit:0,peak:0};S.loan=S.loan||0;S.camp=Object.assign({park:0,free:0,food:0},S.camp||{});S.fin=S.fin||{cur:{},hist:[]};S.wx=S.wx||{t:'zon',temp:15};S.res=S.res||{done:RES.slice(),pts:0,lvl:1};if(!S.res.done.includes('flume')&&S.res.done.length>=10&&!s.awards)S.res.done.push('flume');S.dCost=S.dCost||0;S.blds=S.blds.filter(b=>T[b.type]);S.blds.forEach(b=>{Object.assign(b,{queue:[],riders:[],run:false,timer:0,anim:R(10),claim:0});if(b.rel==null)b.rel=100;b.spent=b.spent||0;if(b.cells)b.st=coasterStats(b.cells,b.hs,b.pt)});return true}
+function adopt(s){if(!(s&&s.tiles&&s.tiles.length===N*N&&Array.isArray(s.blds)))return false;S=s;S.mech=S.mech||0;S.staff=S.staff||0;S.ent=S.ent||0;S.sec=S.sec||0;S.name=S.name||'Mijn pretpark';S.sc=S.sc||'weide';S.diff=S.diff||'normaal';S.ch=S.ch||[];if(S.tut==null)S.tut=-1;S.awards=S.awards||[];S.ys=S.ys||{hap:0,n:0,lit:0,peak:0};S.loan=S.loan||0;S.camp=Object.assign({park:0,free:0,food:0},S.camp||{});S.fin=S.fin||{cur:{},hist:[]};S.wx=S.wx||{t:'zon',temp:15};S.res=S.res||{done:RES.slice(),pts:0,lvl:1};if(!S.res.done.includes('flume')&&S.res.done.length>=10&&!s.awards)S.res.done.push('flume');S.dCost=S.dCost||0;S.blds=S.blds.filter(b=>T[b.type]);S.blds.forEach(b=>{Object.assign(b,{queue:[],riders:[],run:false,timer:0,anim:R(10),claim:0});if(b.rel==null)b.rel=100;b.spent=b.spent||0;if(b.cells){b.st=coasterStats(b.cells,b.hs,b.pt);b.st.cap=12*(b.trains||1)}});return true}
 function load(){migrate();try{curId=localStorage.getItem(CURK)||(idx().sort((a,b)=>b.at-a.at)[0]||{}).id||null;if(!curId)return false;return adopt(JSON.parse(localStorage.getItem(DK(curId))))}catch(e){}return false}
 function rebuild(){
   byId=new Map(S.blds.map(b=>[b.id,b]));
@@ -342,18 +387,18 @@ function tryUse(g,b){
     if(S.wx.t==='regen'&&b.type!=='ghost'&&g.item!=='umbrella'&&Math.random()<.4){if(Math.random()<.3)think(g,'Ik ga niet in de regen in '+b.name);return false}
     if(rs.int>g.pref+2){if(Math.random()<.35)think(g,b.name+' ziet er veel te eng uit!');return false}
     if(b.price>g.money){think(g,'Ik heb niet genoeg geld voor '+b.name);return false}
-    if(b.price>rs.exc/4.5*1.6+.5){think(g,'Ik ga echt geen '+fmt(b.price)+' betalen voor '+b.name+'!');g.hap-=2;return false}
+    if(b.price>(rs.exc/4.5*1.6+.5)*DD().p){think(g,'Ik ga echt geen '+fmt(b.price)+' betalen voor '+b.name+'!');g.hap-=2;return false}
     if(b.queue.length>=rs.cap*3){think(g,'De rij voor '+b.name+' is veel te lang');return false}
     pay(g,b);g.state='queue';g.wait=0;b.queue.push(g);g.ridden[b.id]=(g.ridden[b.id]||0)+1;g.want=null;g.goal=null;return true}
   case 'food':
     if(g.hun<hl||g.money<b.price)return false;
     if(b.type==='ice'&&(S.wx.t==='regen'||S.wx.temp<14)&&Math.random()<.6)return false;
-    if(b.price>d.price*2.2){think(g,'Het eten bij '+b.name+' is te duur!');return false}
+    if(b.price>d.price*2.2*DD().p){think(g,'Het eten bij '+b.name+' is te duur!');return false}
     pay(g,b);g.hun=0;g.hap+=6;g.carry=1;g.carryT=0;g.state='stall';g.wait=1.2;g.want=null;g.goal=null;
     think(g,pick(['Mmm, lekker!','Dat smaakte goed','Precies wat ik nodig had']));return true;
   case 'drink':
     if(g.thi<hl||g.money<b.price)return false;
-    if(b.price>d.price*2.2){think(g,'Drinken is hier veel te duur!');return false}
+    if(b.price>d.price*2.2*DD().p){think(g,'Drinken is hier veel te duur!');return false}
     pay(g,b);g.thi=0;g.wc+=25;g.hap+=4;g.carry=1;g.carryT=0;g.state='stall';g.wait=1;g.want=null;g.goal=null;return true;
   case 'toilet':
     if(g.wc<50||g.money<b.price)return false;
@@ -487,20 +532,21 @@ function perSecond(){
   for(const s of ST)if(s.kind==='ent'){const sx=s.nx,sy=s.ny;for(const g of G){if(Math.abs(g.x-sx)+Math.abs(g.y-sy)>2)continue;if(g.state==='queue'){g.wait=Math.max(0,g.wait-1.2)}g.hap=Math.min(100,g.hap+1.2);if(Math.random()<.01)think(g,'Haha, wat een grappige beer!')}}
   {let pc=0;for(const t of S.tiles)if(t.p)pc++;S.ys.n++;S.ys.hap+=avg;S.ys.lit+=litter/Math.max(1,pc);S.ys.peak=Math.max(S.ys.peak,G.length)}
   const wxf=S.wx.t==='regen'?.55:S.wx.t==='zon'?(S.wx.temp>20?1.25:1.1):1;
-  const p=(rides?.12+.12*Math.min(rides,10):.04)*(rating/600)*feeF*(S.camp.park?1.6:1)*(S.camp.free?1.8:1)*wxf;
+  const p=(rides?.12+.12*Math.min(rides,10):.04)*(rating/600)*feeF*(S.camp.park?1.6:1)*(S.camp.free?1.8:1)*wxf*DD().s;
   for(const b of S.blds){if(!b.queue||!b.queue.length){b.qt=null;continue}
     const seen=new Set(),q=b.adjT.filter(k=>S.tiles[k].p);q.forEach(k=>seen.add(k));
     for(let i=0;i<q.length&&q.length<10;i++){const c=q[i],x=c%N,y=(c/N)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ny*N+nx;if(seen.has(k)||!S.tiles[k].p)continue;seen.add(k);q.push(k)}}
     b.qt=q}
   spawnAcc+=p;while(spawnAcc>=1){spawnAcc-=1;if(G.length<480)spawn()}
-  if(!S.goal&&S.year===1&&G.length>=200&&rating>=600){S.goal=1;banner('Doel gehaald!','Je park trekt '+G.length+' bezoekers met een waardering van '+rating+'. Speel gerust verder.');save()}
+  if(!S.goal&&S.year<=SCN().Y&&goalParts().every(([,c,m])=>c>=m)){S.goal=1;snd.tada();startShow(true);banner('Doel gehaald!','Je hebt het doel van '+SCN().name+' gehaald op '+DD().name.toLowerCase()+'. Speel gerust verder.');save()}
+  chCheck();
 }
 function awards(extra){const ys=S.ys,n=Math.max(1,ys.n),avgH=ys.hap/n,avgL=ys.lit/n,best=Math.max(0,...S.blds.filter(b=>b.type==='custom'||b.type==='coaster').map(b=>RS(b).exc));
   const deco=S.blds.filter(b=>T[b.type].kind==='deco').length+S.tiles.filter(t=>t.w).length/4,list=[];
   if(avgL<.15)list.push('Schoonste park');if(avgH>75)list.push('Blijste bezoekers');if(best>=32)list.push('Spannendste achtbaan');if(ys.peak>=250)list.push('Drukste park');if(deco>=15)list.push('Mooiste park');if(rating>=800)list.push('Beste pretpark van het land');
   const y=S.year-1;S.awards.push({y,list});for(const _ of list)earn('prijzen',2500);S.ys={hap:0,n:0,lit:0,peak:0};
   banner('Seizoen '+y+' voorbij',(list.length?'Gewonnen: '+list.join(', ')+'. Bonus: '+eur0.format(list.length*2500)+'.':'Dit jaar geen prijzen gewonnen.')+(extra?' '+extra:''));if(list.length){snd.tada();startShow(true)}}
-function startShow(free){fwT=Math.max(fwT,12);S.fwPend=false;for(const g of G){g.hap=Math.min(100,g.hap+10);if(Math.random()<.3)think(g,'Wauw, vuurwerk!')}}
+function startShow(free){if(!free)S.fwDone=1;fwT=Math.max(fwT,12);S.fwPend=false;for(const g of G){g.hap=Math.min(100,g.hap+10);if(Math.random()<.3)think(g,'Wauw, vuurwerk!')}}
 function updFX(dt){if(fwT>0){fwT-=dt;if(Math.random()<dt*2.4)FX.push({k:'r',u:5+R(N-10),v:5+R(N-10),z:0,vz:160+R(70),col:pick(['#ff5d73','#ffc531','#3fb6ea','#7bd15b','#b28cff','#ffffff','#ff8f3a']),t:0,at:.8+R(.4)})}
   for(const f of FX){f.t+=dt;if(f.k==='r'){f.z+=f.vz*dt;if(f.t>f.at&&!f.done){f.done=1;snd.boom();for(let i=0;i<36;i++){const a=R(Math.PI*2),sp=25+R(50);FX.push({k:'p',u:f.u,v:f.v,z:f.z,ox:0,oy:0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.8-10,col:f.col,t:0,life:1.1+R(.7)})}}}
     else{f.vx*=.985;f.vy=f.vy*.985+38*dt;f.ox+=f.vx*dt;f.oy+=f.vy*dt}}
@@ -510,15 +556,15 @@ function drawFX(){if(!FX.length)return;ctx.setTransform(dpr*cam.z,0,0,dpr*cam.z,
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.setTransform(dpr,0,0,dpr,0,0)}
 function closeMonth(){const c=S.fin.cur,inc=INC.reduce((a,[k])=>a+(c[k]||0),0),cost=COST.reduce((a,[k])=>a+(c[k]||0),0);
   S.fin.hist.push({m:MS[S.month]+(S.year>1?' '+S.year:''),inc,cost});if(S.fin.hist.length>8)S.fin.hist.shift();S.fin.cur={}}
-function rollWeather(){const m=S.month,r=Math.random(),rp=[.35,.3,.25,.2,.18,.2,.3,.4][m],t=r<rp?'regen':r<rp+.3?'bewolkt':'zon',old=S.wx.t;
-  S.wx={t,temp:Math.round([10,13,17,20,23,22,18,13][m]+R(6)-3-(t==='regen'?3:0))};if(t!==old&&t==='regen')toast('Het begint te regenen');snd.rain(t==='regen')}
+function rollWeather(){const m=S.month,r=Math.random(),rp=[.35,.3,.25,.2,.18,.2,.3,.4][m]*SCN().rp,t=r<rp?'regen':r<rp+.3?'bewolkt':'zon',old=S.wx.t;
+  S.wx={t,temp:Math.round([10,13,17,20,23,22,18,13][m]+R(6)-3-(t==='regen'?3:0)+SCN().tp)};if(t!==old&&t==='regen')toast('Het begint te regenen');snd.rain(t==='regen')}
 function newDay(){
-  spend('lonen',Object.keys(CREW).reduce((a,k)=>a+crewN(k)*CREW[k].wage,0));
-  let up=0;for(const b of S.blds){const r=(b.st?b.st.run:T[b.type].run||0)*2.5;up+=r;b.spent=(b.spent||0)+r}spend('onderhoud',up);
+  spend('lonen',Math.round(Object.keys(CREW).reduce((a,k)=>a+crewN(k)*CREW[k].wage,0)*DD().c));
+  let up=0;for(const b of S.blds){const r=(b.st?b.st.run+((b.trains||1)-1)*2:T[b.type].run||0)*2.5*DD().c;up+=r;b.spent=(b.spent||0)+r}spend('onderhoud',up);
   for(const k in S.camp)if(S.camp[k]>0&&--S.camp[k]===0)toast('Campagne afgelopen: '+CAMP[k].name);
   const rk=resCur();if(rk&&S.res.lvl){const v=RESB[S.res.lvl];spend('onderzoek',v);S.res.pts+=v*1.5;if(S.res.pts>=resNeed(rk)){S.res.done.push(rk);S.res.pts=0;toast('Onderzoek klaar: '+T[rk].name+' kun je nu bouwen');snd.tada();showCat(cat)}}
   S.day++;
-  if(S.day>30){if(S.loan>0)spend('rente',Math.round(S.loan*.01));closeMonth();S.day=1;S.month++;if(S.month>7){S.month=0;S.year++;let ex='';if(!S.goal){S.goal=-1;ex='Het doel van 200 bezoekers met waardering 600 is niet gehaald, maar je kunt gewoon verder bouwen.'}awards(ex)}}
+  if(S.day>30){if(S.loan>0)spend('rente',Math.round(S.loan*.01));closeMonth();S.day=1;S.month++;if(S.month>7){S.month=0;S.year++;let ex='';if(!S.goal&&S.year>SCN().Y){S.goal=-1;ex='Het doel van dit scenario is niet op tijd gehaald, maar je kunt gewoon verder bouwen.'}awards(ex)}}
   S.yInc=S.dInc;S.yCost=S.dCost;S.dInc=0;S.dCost=0;
   rollWeather();save();
 }
@@ -547,16 +593,20 @@ function box(c,x,y,w,h,z0,z1,top,l,r){
 }
 function dia(c,x,y,w,h){c.beginPath();const a=P(x,y),b=P(x+w,y),d=P(x+w,y+h),e=P(x,y+h);c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.lineTo(...e);c.closePath()}
 
-function dTree(c,x,y){const h=hash(x,y),[cx,cy]=P(x+.5,y+.5),s=.85+((h>>3)%5)*.07,au=S&&S.month>=7,au2=S&&S.month===6&&h%3===0;
+function dTree(c,x,y){if(S&&S.sc==='woestijn')return dCactus(c,x,y);if(S&&S.sc==='strand'&&tile(x,y).g)return dPalm(c,x,y);const h=hash(x,y),[cx,cy]=P(x+.5,y+.5),s=.85+((h>>3)%5)*.07,au=S&&S.month>=7,au2=S&&S.month===6&&h%3===0;
   const pal=au?[['#c9822b','#d49a33','#b5652a'][h%3],'#9c4f1f','#e0b04a']:au2?['#b9a336','#7d6a22','#d2bd4f']:[['#2f7d32','#3b8f3c','#2a6e2e'][h%3],'#256628','#57a84f'];
   ell(c,cx,cy,13,6,'rgba(0,0,0,.18)');c.fillStyle='#7a4e2c';c.fillRect(cx-2,cy-16,4,16);
   ell(c,cx-7*s,cy-20*s,9*s,9*s,pal[0]);ell(c,cx+7*s,cy-21*s,9*s,9*s,pal[1]);ell(c,cx,cy-27*s,12*s,12*s,pal[0]);ell(c,cx-3*s,cy-32*s,7*s,7*s,pal[2])}
+function dCactus(c,x,y){const[cx,cy]=P(x+.5,y+.5),h=hash(x,y),s=.8+(h%4)*.1;ell(c,cx,cy,8,4,'rgba(0,0,0,.15)');c.fillStyle='#4f8f3a';c.beginPath();c.roundRect(cx-3.5,cy-26*s,7,26*s,3.5);c.fill();
+  c.beginPath();c.roundRect(cx-11,cy-18*s,5,10,2.5);c.fill();c.fillRect(cx-8,cy-11*s,5,3);c.beginPath();c.roundRect(cx+6,cy-22*s,5,11,2.5);c.fill();c.fillRect(cx+3,cy-14*s,5,3)}
+function dPalm(c,x,y){const[cx,cy]=P(x+.5,y+.5),h=hash(x,y);ell(c,cx,cy,9,4,'rgba(0,0,0,.15)');c.strokeStyle='#8a6a3a';c.lineWidth=3;c.beginPath();c.moveTo(cx,cy);c.quadraticCurveTo(cx+6,cy-16,cx+3,cy-32);c.stroke();
+  c.fillStyle='#3b9a3c';for(let i=0;i<6;i++){const a=i/6*Math.PI*2+h;c.beginPath();c.ellipse(cx+3+Math.cos(a)*8,cy-32+Math.sin(a)*3,9,2.6,a,0,7);c.fill()}}
 function dLamp(c,x,y){const[a,b]=P(x+.1,y+.1),br=tile(x,y).lb;c.strokeStyle='#3b3f46';c.lineWidth=1.6;if(br){line(c,a,b,a+8,b-16);ell(c,a+9,b-17,2.4,2.4,'#555')}else{line(c,a,b,a,b-20);ell(c,a,b-21,2.6,2.6,'#fff3c4')}}
 function dAtm(c,b){const{x,y}=b;box(c,x+.28,y+.3,.44,.4,0,26,'#4f5966','#76828f','#66717d');poly(c,[P(x+.36,y+.7,13),P(x+.64,y+.7,13),P(x+.64,y+.7,21),P(x+.36,y+.7,21)],'#7fd0f5');
   poly(c,[P(x+.4,y+.7,6),P(x+.6,y+.7,6),P(x+.6,y+.7,9),P(x+.4,y+.7,9)],'#22262c');const[sx,sy]=P(x+.5,y+.5,34);bubble(c,sx,sy,'PIN','#2f9a4c','#fff')}
 /* ---------- eigen achtbaan ---------- */
-const LV=13;
-function coasterStats(cells,hs,pt){const n=cells.length,G=4,FR=.22;let v=2,maxV=2,drops=0,run=0,maxRun=0,turns=0,crests=0,inv=0,nau=0,fail=-1,why='';const ct=[0];
+const LV=13,CC=[['#0d4f55','#17b3b3'],['#5a1610','#e23b2e'],['#2b2a6b','#7c5cff'],['#6b5200','#ffc531'],['#1f4a1f','#38d26b'],['#3a3a3a','#e8e8e8']];
+function coasterStats(cells,hs,pt){const n=cells.length,G=4,FR=.22,spd=[];let v=2,maxV=2,drops=0,run=0,maxRun=0,turns=0,crests=0,inv=0,nau=0,fail=-1,why='';const ct=[0];
   for(let i=0;i<n;i++){const j=(i+1)%n,dh=hs[j]-hs[i],pa=cells[(i-1+n)%n],a=cells[i],b2=cells[j],tp=pt?pt[j]||'':(dh>0?'lift':''),sn=j+1;if(b2-a!==a-pa)turns++;
     const prevUp=hs[i]-hs[(i-1+n)%n]>0;let nv;
     if(tp==='lift'&&dh>=0){nv=Math.max(v*.92,1.7);run=0}
@@ -565,22 +615,22 @@ function coasterStats(cells,hs,pt){const n=cells.length,G=4,FR=.22;let v=2,maxV=
     if(tp==='loop'){if(v<4.2&&fail<0){fail=j;why='Bij stuk '+sn+' is de trein te langzaam voor de looping: zet er eerst een afdaling of boost voor'}inv++;nau+=2.5}
     if(tp==='kurk'){if(v<3.2&&fail<0){fail=j;why='Bij stuk '+sn+' is de trein te langzaam voor de kurkentrekker'}inv+=.7;nau+=1.8}
     if(tp==='rem')nv=Math.min(nv,2.3);if(tp==='boost')nv=Math.max(nv,5.5);
-    if(j===0||i===0)nv=Math.min(nv,2.2);ct.push(ct[i]+2/(v+nv));v=nv;maxV=Math.max(maxV,v)}
-  return{exc:Math.round(clamp(6+maxV*2.2+drops*1.1+turns*.5+crests*1.5+n*.12+inv*6,5,70)),int:Math.round(clamp(maxRun*.8+maxV*.45+turns*.12+inv*1.6,0,10)*10)/10,dur:ct[n],ct,cap:12,run:Math.round((3+n*.25+inv*2)*10)/10,maxV:Math.round(maxV*11),nau:Math.round(nau*10)/10,inv:Math.round(inv),fail,why}}
+    if(j===0||i===0)nv=Math.min(nv,2.2);ct.push(ct[i]+2/(v+nv));v=nv;maxV=Math.max(maxV,v);spd.push(Math.round(nv*11))}
+  return{spd,exc:Math.round(clamp(6+maxV*2.2+drops*1.1+turns*.5+crests*1.5+n*.12+inv*6,5,70)),int:Math.round(clamp(maxRun*.8+maxV*.45+turns*.12+inv*1.6,0,10)*10)/10,dur:ct[n],ct,cap:12,run:Math.round((3+n*.25+inv*2)*10)/10,maxV:Math.round(maxV*11),nau:Math.round(nau*10)/10,inv:Math.round(inv),fail,why}}
 function ccPos(cells,hs,i){const k=cells[i];return[k%N+.5,((k/N)|0)+.5,hs[i]*LV+6]}
-function dCell(c,cells,hs,i,closed,ghost,pt){const tp=pt?pt[i]||'':'';const n=cells.length,[u,v,h]=ccPos(cells,hs,i),pi=i>0?i-1:(closed?n-1:-1),ni=i<n-1?i+1:(closed?0:-1),g=P(u,v,0),t=P(u,v,h);
+function dCell(c,cells,hs,i,closed,ghost,pt,col){const cc=CC[col||0];const tp=pt?pt[i]||'':'';const n=cells.length,[u,v,h]=ccPos(cells,hs,i),pi=i>0?i-1:(closed?n-1:-1),ni=i<n-1?i+1:(closed?0:-1),g=P(u,v,0),t=P(u,v,h);
   if(ghost)c.globalAlpha=.75;
   if(i===0)box(c,u-.42,v-.42,.84,.84,0,5,'#d9c9a6','#bba984','#a8966f');
   if(h>8){c.strokeStyle='#d8cfbe';c.lineWidth=2;line(c,g[0]-3,g[1],t[0]-3,t[1]);line(c,g[0]+3,g[1],t[0]+3,t[1])}
-  c.lineCap='round';for(const j of[pi,ni]){if(j<0)continue;const[u2,v2,h2]=ccPos(cells,hs,j),m=P((u+u2)/2,(v+v2)/2,(h+h2)/2);c.strokeStyle='#0d4f55';c.lineWidth=5;line(c,t[0],t[1],m[0],m[1]);c.strokeStyle='#17b3b3';c.lineWidth=2.6;line(c,t[0],t[1],m[0],m[1])}
-  if(n===1){c.strokeStyle='#17b3b3';c.lineWidth=3;line(c,t[0]-8,t[1],t[0]+8,t[1])}
+  c.lineCap='round';for(const j of[pi,ni]){if(j<0)continue;const[u2,v2,h2]=ccPos(cells,hs,j),m=P((u+u2)/2,(v+v2)/2,(h+h2)/2);c.strokeStyle=cc[0];c.lineWidth=5;line(c,t[0],t[1],m[0],m[1]);c.strokeStyle=cc[1];c.lineWidth=2.6;line(c,t[0],t[1],m[0],m[1])}
+  if(n===1){c.strokeStyle=cc[1];c.lineWidth=3;line(c,t[0]-8,t[1],t[0]+8,t[1])}
   if(tp==='lift'){c.setLineDash([2,2]);c.strokeStyle='#22262c';c.lineWidth=1.3;for(const j of[pi,ni]){if(j<0)continue;const[u2,v2,h2]=ccPos(cells,hs,j),m=P((u+u2)/2,(v+v2)/2,(h+h2)/2);line(c,t[0],t[1]-1,m[0],m[1]-1)}c.setLineDash([])}
   else if(tp==='rem'){c.lineWidth=3;c.strokeStyle='#ffc531';line(c,t[0]-6,t[1]-2,t[0]-1,t[1]+1);c.strokeStyle='#22262c';line(c,t[0]+1,t[1]-1,t[0]+6,t[1]+2)}
   else if(tp==='boost'){c.strokeStyle='#38d26b';c.lineWidth=2;for(const o of[-4,3]){line(c,t[0]+o-3,t[1]-4,t[0]+o,t[1]);line(c,t[0]+o,t[1],t[0]+o-3,t[1]+4)}}
-  else if(tp==='loop'){c.lineWidth=5;c.strokeStyle='#0d4f55';c.beginPath();c.ellipse(t[0],t[1]-24,13,24,0,0,7);c.stroke();c.lineWidth=2.6;c.strokeStyle='#17b3b3';c.stroke();c.strokeStyle='#d8cfbe';c.lineWidth=1.5;line(c,g[0]-10,g[1],t[0]-10,t[1]-24);line(c,g[0]+10,g[1],t[0]+10,t[1]-24)}
-  else if(tp==='kurk'){for(const r of[-.7,.7]){c.lineWidth=4.5;c.strokeStyle='#0d4f55';c.beginPath();c.ellipse(t[0],t[1]-10,15,8,r,0,7);c.stroke();c.lineWidth=2.2;c.strokeStyle='#17b3b3';c.stroke()}}
+  else if(tp==='loop'){c.lineWidth=5;c.strokeStyle=cc[0];c.beginPath();c.ellipse(t[0],t[1]-24,13,24,0,0,7);c.stroke();c.lineWidth=2.6;c.strokeStyle=cc[1];c.stroke();c.strokeStyle='#d8cfbe';c.lineWidth=1.5;line(c,g[0]-10,g[1],t[0]-10,t[1]-24);line(c,g[0]+10,g[1],t[0]+10,t[1]-24)}
+  else if(tp==='kurk'){for(const r of[-.7,.7]){c.lineWidth=4.5;c.strokeStyle=cc[0];c.beginPath();c.ellipse(t[0],t[1]-10,15,8,r,0,7);c.stroke();c.lineWidth=2.2;c.strokeStyle=cc[1];c.stroke()}}
   c.lineCap='butt';
-  if(i===0){c.strokeStyle='#8a7a5a';c.lineWidth=1.5;for(const[a,q]of[[-.38,-.38],[.38,-.38],[.38,.38],[-.38,.38]]){const p0=P(u+a,v+q,5),p1=P(u+a,v+q,34);line(c,p0[0],p0[1],p1[0],p1[1])}poly(c,[P(u-.46,v-.46,34),P(u+.46,v-.46,34),P(u+.46,v+.46,34),P(u-.46,v+.46,34)],'#17a2a2','#0d6b6b')}
+  if(i===0){c.strokeStyle='#8a7a5a';c.lineWidth=1.5;for(const[a,q]of[[-.38,-.38],[.38,-.38],[.38,.38],[-.38,.38]]){const p0=P(u+a,v+q,5),p1=P(u+a,v+q,34);line(c,p0[0],p0[1],p1[0],p1[1])}poly(c,[P(u-.46,v-.46,34),P(u+.46,v-.46,34),P(u+.46,v+.46,34),P(u-.46,v+.46,34)],cc[1],cc[0])}
   c.globalAlpha=1}
 function trainAt(b,sg){const n=b.cells.length;sg=((sg%n)+n)%n;const i=Math.floor(sg),f=sg-i,a=ccPos(b.cells,b.hs,i),q=ccPos(b.cells,b.hs,(i+1)%n);let z=a[2]+(q[2]-a[2])*f;
   if(b.pt){const ci=f<.5?i:(i+1)%n,lf=f<.5?f+.5:f-.5,tp=b.pt[ci];if(tp==='loop')z+=Math.sin(lf*Math.PI)*46;else if(tp==='kurk')z+=Math.sin(lf*Math.PI)*12}
@@ -702,14 +752,14 @@ function canPlace(type,ox,oy){const d=T[type];for(let y=oy;y<oy+d.h;y++)for(let 
 function origin(type,tx,ty){const d=T[type];return[tx-((d.w-1)>>1),ty-((d.h-1)>>1)]}
 
 function draw(){
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#3f7d35';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle={woestijn:'#c9ae74',strand:'#2f86c9',bos:'#2f6a2a'}[S.sc]||'#3f7d35';ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);
   const GR=[['#7ac65e','#72bd56'],['#6fc154','#67b84d'],['#6cbf4f','#64b649'],['#6cbf4f','#64b649'],['#72bd4c','#6ab446'],['#7cba4a','#74b244'],['#8db74a','#85ae45'],['#a3b548','#9aac44']][S.month]||['#6cbf4f','#64b649'];
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);dia(ctx,x,y,1,1);
     if(t.w){ctx.fillStyle=(x+y)%2?'#3d9be0':'#3a95d9';ctx.fill();const[wx,wy]=P(x+.5,y+.5),ph=Math.sin(realT*1.6+x*1.3+y*.7);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;line(ctx,wx-8+ph*3,wy-2,wx+2+ph*3,wy-2);line(ctx,wx-2-ph*2,wy+3,wx+7-ph*2,wy+3);
       if(t.p){dia(ctx,x+.15,y,.7,1);ctx.fillStyle='#a0703c';ctx.fill();ctx.strokeStyle='#6e4a22';ctx.lineWidth=.8;for(let q=1;q<5;q++){const a=P(x+.15,y+q/5),b2=P(x+.85,y+q/5);line(ctx,a[0],a[1],b2[0],b2[1])}}}
     else if(t.p){ctx.fillStyle='#cdb98f';ctx.fill();ctx.strokeStyle='#ad9566';ctx.lineWidth=.8;ctx.stroke()}
-    else{ctx.fillStyle=GR[(x+y)%2];ctx.fill()}
+    else{ctx.fillStyle=t.g?((x+y)%2?'#f3e4b5':'#eedcaa'):GR[(x+y)%2];ctx.fill()}
     if(t.l>0){const h=hash(x,y);for(let k=0;k<Math.min(t.l,6);k++){const[sx,sy]=P(x+.2+((h>>(k*3))&7)/11,y+.2+((h>>(k*3+12))&7)/11);ctx.fillStyle=k%2?'#f4f0e4':'#c7843d';ctx.fillRect(sx-1.6,sy-1,3.2,2)}}}
   ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2;dia(ctx,0,0,N,N);ctx.stroke();
   if(sel&&sel.b){const d=T[sel.b.type];ctx.strokeStyle='#ffc531';ctx.lineWidth=3;if(sel.b.cells)for(const k of sel.b.cells){dia(ctx,k%N,(k/N)|0,1,1);ctx.stroke()}else{dia(ctx,sel.b.x,sel.b.y,d.w,d.h);ctx.stroke()}}
@@ -721,8 +771,8 @@ function draw(){
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);if(t.t)L.push([x+y+1,()=>dTree(ctx,x,y)]);else if(t.p&&hash(x,y)%5===0&&!(x===ENT.x&&y>N-3))L.push([x+y+.3,()=>dLamp(ctx,x,y)])}
   if(tool==='build'&&BUILD.cells.length)BUILD.cells.forEach((k,i)=>L.push([k%N+((k/N)|0)+1,()=>dCell(ctx,BUILD.cells,BUILD.hs,i,false,true,BUILD.pt)]));
   for(const b of S.blds){const d=T[b.type];
-    if(b.cells){b.cells.forEach((k,i)=>L.push([k%N+((k/N)|0)+1,()=>dCell(ctx,b.cells,b.hs,i,true,false,b.pt)]));const s0=segAt(b);
-      for(let q=0;q<3;q++){const[u,v,h]=trainAt(b,s0-q*.42);L.push([u+v+.05,()=>{const[sx,sy]=P(u,v,h+4);ctx.fillStyle='#ffcf33';ctx.strokeStyle='#5a3d00';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(sx-6,sy-4,12,7,2);ctx.fill();ctx.stroke();if(b.run){ell(ctx,sx-2.5,sy-5,2,2,'#f1c9a5');ell(ctx,sx+2.5,sy-5,2,2,'#d9a477')}}])}}
+    if(b.cells){b.cells.forEach((k,i)=>L.push([k%N+((k/N)|0)+1,()=>dCell(ctx,b.cells,b.hs,i,true,false,b.pt,b.col)]));const s0=segAt(b);
+      const nT=b.trains||1,nC=b.cells.length;for(let tn=0;tn<nT;tn++)for(let q=0;q<3;q++){const[u,v,h]=trainAt(b,s0-q*.42+tn*nC/nT);L.push([u+v+.05,()=>{const[sx,sy]=P(u,v,h+4);ctx.fillStyle='#ffcf33';ctx.strokeStyle='#5a3d00';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(sx-6,sy-4,12,7,2);ctx.fill();ctx.stroke();if(b.run){ell(ctx,sx-2.5,sy-5,2,2,'#f1c9a5');ell(ctx,sx+2.5,sy-5,2,2,'#d9a477')}}])}}
     L.push([b.cells?b.x+b.y+1.2:b.x+b.y+(d.w+d.h)/2,()=>{if(!b.cells)DRAW[b.type](ctx,b);
     const[sx,sy]=b.cells?P(b.x+.5,b.y+.5,52):P(b.x+d.w/2,b.y+d.h/2,d.top+6);
     if(!b.ok&&!FREE.has(d.kind))bubble(ctx,sx,sy,'!','#e23b2e','#fff');else if(b.broken)bubble(ctx,sx,sy,'kapot','#ff8f1f','#fff');else if(b.queue&&b.queue.length)bubble(ctx,sx,sy,String(b.queue.length),'#fff','#22190f')}]);
@@ -791,13 +841,18 @@ function updHeader(){document.querySelector('header h1').textContent=S.name;$('s
 
 function closeSheet(){sel=null;sheet.hidden=true}
 function openB(b){sel={b};const d=T[b.type];const priced=!FREE.has(d.kind)&&d.kind!=='atm';
-  sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><h3></h3><p class="sub">${KIND[d.kind]}</p>${priced?'<div class="row"><span>Prijs</span><div class="step"><button data-act="p-" aria-label="Goedkoper">−</button><b id="pv"></b><button data-act="p+" aria-label="Duurder">+</button></div></div>':''}<div class="live"></div><div class="btns"><button class="btn red" data-act="demo">Slopen (+${eur0.format(Math.round((b.bcost||d.cost)/2))})</button></div>`;
+  sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><h3></h3><p class="sub">${KIND[d.kind]}</p>${priced?'<div class="row"><span>Prijs</span><div class="step"><button data-act="p-" aria-label="Goedkoper">−</button><b id="pv"></b><button data-act="p+" aria-label="Duurder">+</button></div></div>':''}${b.cells?coasterUI(b):''}<div class="live"></div><div class="btns"><button class="btn red" data-act="demo">Slopen (+${eur0.format(Math.round((b.bcost||d.cost)/2))})</button></div>`;
   sheet.querySelector('h3').textContent=b.name;sheet.hidden=false;live()}
+function graphSvg(b){const sp=b.st.spd,hs=b.hs,n=sp.length,w=300,h=90,mx=Math.max(...sp,10),mh=Math.max(...hs,1);
+  const pts=(arr,m)=>arr.map((v,i)=>(i/(n-1||1)*w).toFixed(1)+','+(h-5-(v/m)*(h-14)).toFixed(1)).join(' ');
+  return`<svg viewBox="0 0 ${w} ${h}" class="graph" preserveAspectRatio="none" role="img" aria-label="Snelheid en hoogte langs de baan"><polyline points="${pts(hs.slice(1).concat([hs[0]]),mh)}" fill="none" stroke="#17a2a2" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polyline points="${pts(sp,mx)}" fill="none" stroke="#e23b2e" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><p class="legend">Rood = snelheid (max ${b.st.maxV} km/u) · blauw = hoogte, van station tot station</p>`}
+function coasterUI(b){return`<div class="row"><span>Treinen<br><small>meer treinen = meer bezoekers per rit</small></span><div class="step"><button data-act="tr-" aria-label="Minder treinen">−</button><b id="trv"></b><button data-act="tr+" aria-label="Meer treinen">+</button></div></div>
+  <div class="row"><span>Kleur</span><div class="sw">${CC.map((c,i)=>`<button data-act="col:${i}" style="background:${c[1]};border-color:${c[0]}" aria-label="Kleur ${i+1}"></button>`).join('')}</div></div>${graphSvg(b)}`}
 function openG(g){sel={g};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3></h3><p class="sub">Bezoeker</p><div class="live"></div>';sheet.querySelector('h3').textContent=g.name;sheet.hidden=false;live()}
 function openFin(){sel={fin:1};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Geld</h3><p class="sub">Inkomsten, uitgaven en winst</p><div class="live"></div>';sheet.hidden=false;live()}
 function openThoughts(){sel={th:1};sheet.innerHTML='<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Wat vinden bezoekers?</h3><p class="sub">De laatste gedachte van iedereen in het park, gebundeld</p><div class="live"></div>';sheet.hidden=false;live()}
 const stepRow=(lbl,sub,m,p,id)=>`<div class="row"><span>${lbl}${sub?'<br><small>'+sub+'</small>':''}</span><div class="step"><button data-act="${m}" aria-label="Minder">−</button><b id="${id}"></b><button data-act="${p}" aria-label="Meer">+</button></div></div>`;
-function openPark(){sel={park:1};sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><input id="pname" class="pname" maxlength="30" aria-label="Naam van je park"><p class="sub">Tik op de naam om hem te veranderen</p>
+function openPark(){sel={park:1};S.tutPark=1;sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><input id="pname" class="pname" maxlength="30" aria-label="Naam van je park"><p class="sub">Tik op de naam om hem te veranderen</p>
  <div class="live"></div>
  <h4>Prijzen</h4>
  ${stepRow('Entreeprijs','','f-','f+','fv')}
@@ -811,6 +866,8 @@ function openPark(){sel={park:1};sheet.innerHTML=`<button class="x" data-act="cl
  ${Object.entries(CAMP).map(([k,c])=>`<div class="row"><span>${c.name}<br><small>${c.days} dagen · ${c.info}</small></span><button class="btn" data-act="c-${k}" id="cb-${k}"></button></div>`).join('')}
  <h4>Vuurwerk</h4>
  <div class="row"><span>Vuurwerkshow<br><small>maakt alle bezoekers blij · begint zodra het donker is</small></span><button class="btn" data-act="fw" id="fwb">Start · € 800</button></div>
+ <h4>Uitdagingen</h4>
+ <div id="chl"></div>
  <h4>Prijzen van het jaar</h4>
  <div id="awl"></div>
  <h4>Geluid</h4>
@@ -823,15 +880,25 @@ const when=t=>new Date(t).toLocaleString('nl-NL',{day:'numeric',month:'short',ho
 function openSaves(){sel={sv:1};sheet.innerHTML=`<button class="x" data-act="close" aria-label="Sluiten">×</button><h3>Spellen</h3><p class="sub">Je parken worden automatisch opgeslagen in deze browser</p>
   <label class="lbl" for="pname2">Naam van dit park</label><input id="pname2" class="pname" maxlength="30">
   <div class="btns"><button class="btn red" data-act="sv-new">Nieuw park</button><button class="btn" data-act="sv-copy">Kopie opslaan</button><button class="btn" data-act="sv-now">Nu opslaan</button></div>
+  <div id="ngbox"></div>
   <h4>Al je parken</h4><div id="svlist"></div>
+  <h4>Als app op je telefoon</h4><div id="inst"></div>
   <h4>Park delen</h4><p class="help" style="margin:2px 0 6px">Maak een code van dit park en plak die op een ander apparaat. Een ingeladen code wordt een nieuw spel; er wordt niets overschreven.</p>
   <div class="btns" style="margin:0 0 6px"><button class="btn" data-act="mkcode">Code maken</button><button class="btn" data-act="cpcode">Kopiëren</button><button class="btn" data-act="ldcode">Code inladen</button></div>
   <textarea id="pcode" rows="3" placeholder="Plak hier een parkcode"></textarea><div class="live"></div>`;sheet.hidden=false;
-  const pn=$('pname2');pn.value=S.name;pn.addEventListener('input',()=>{S.name=pn.value.trim()||'Mijn pretpark';updHeader()});pn.addEventListener('change',()=>{save();renderSaves()});save();renderSaves()}
+  const pn=$('pname2');pn.value=S.name;pn.addEventListener('input',()=>{S.name=pn.value.trim()||'Mijn pretpark';updHeader()});pn.addEventListener('change',()=>{save();renderSaves()});save();renderSaves();renderInst()}
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderInst()});
+function renderInst(){const el=$('inst');if(!el)return;const gh=/github\.io$/.test(location.hostname),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  el.innerHTML=standalone?'<p class="help" style="margin:2px 0">Je speelt al in de app.</p>':!gh?'<p class="help" style="margin:2px 0">Installeren kan vanaf de GitHub-versie: open <b>thenosh.github.io/pretpark-tycoon</b> op je telefoon.</p>':instEv?'<div class="btns" style="margin:2px 0"><button class="btn red" data-act="inst">Installeer als app</button></div>':'<p class="help" style="margin:2px 0"><b>iPhone:</b> tik in Safari op Delen → <i>Zet op beginscherm</i>.<br><b>Android:</b> tik in Chrome op het menu (⋮) → <i>App installeren</i>.<br>Daarna werkt het spel ook zonder internet.</p>'}
 function renderSaves(conf){const el=$('svlist');if(!el)return;const a=idx().sort((x,y)=>y.at-x.at);
   el.innerHTML=a.map(m=>{const cur=m.id===curId;return`<div class="srow${cur?' cur':''}"><div class="si"><b>${esc(m.name)}</b><small>${m.day} ${MS[m.month||0]} jaar ${m.year} · ${eur0.format(m.money)} · ${m.total} bezoekers<br>opgeslagen ${when(m.at)}</small></div><div class="sb">${cur?'<span class="tag">Speel je nu</span>':conf===m.id?`<button class="btn red" data-act="sv-delyes:${m.id}">Echt wissen</button><button class="btn" data-act="sv-delno">Nee</button>`:`<button class="btn red" data-act="sv-load:${m.id}">Laden</button><button class="btn" data-act="sv-del:${m.id}">Wissen</button>`}</div></div>`}).join('')||'<p class="help">Nog geen opgeslagen parken.</p>'}
 function loadSave(id){save();curId=id;try{localStorage.setItem(CURK,id)}catch(e){}G=[];FX=[];fwT=0;if(!load()){fresh();save()}initPark();openSaves();toast('Geladen: '+S.name)}
-function newGame(){save();curId=newId();G=[];FX=[];fwT=0;fresh();S.name='Park '+(idx().length+1);save();initPark();openSaves();toast('Nieuw park gestart: '+S.name)}
+let ngSc='weide',ngD='normaal',ngT=true;
+function ngHtml(){return`<div class="ng"><h4>Kies een scenario</h4><div class="scg">${Object.entries(SC).map(([k,c])=>`<button class="scb${k===ngSc?' on':''}" data-act="ng-sc:${k}"><b>${c.name}</b><small>${c.desc}</small><small class="gl">Doel: ${c.goal}</small></button>`).join('')}</div>
+  <h4>Moeilijkheid</h4><div class="seg2" role="group" aria-label="Moeilijkheid">${Object.entries(DF).map(([k,d])=>`<button data-act="ng-d:${k}" class="${k===ngD?'on':''}">${d.name}</button>`).join('')}</div><p class="legend" style="margin-top:4px">${ngD==='makkelijk'?'Meer startgeld, lagere kosten en bezoekers die meer betalen.':ngD==='moeilijk'?'Minder startgeld, hogere kosten en kritische bezoekers.':'De gewone instelling.'}</p>
+  <label class="chk"><input type="checkbox" id="ngtut" ${ngT?'checked':''}> Uitleg voor beginners tonen</label>
+  <div class="btns"><button class="btn red" data-act="ng-go">Start nieuw park</button><button class="btn" data-act="ng-x">Annuleren</button></div></div>`}
+function newGame(){save();curId=newId();G=[];FX=[];fwT=0;fresh(ngSc,ngD,ngT);S.name=SC[ngSc].name+' '+(idx().length+1);save();initPark();openSaves();toast('Nieuw park gestart: '+S.name)}
 function saveCopy(){save();const id=newId(),c=serial();c.name=(S.name+' (kopie)').slice(0,30);try{writeSave(id,JSON.stringify(c),meta(id,c,Date.now()-1));toast('Kopie opgeslagen. Je speelt verder in '+S.name)}catch(e){toast('Opslaan mislukt: het geheugen is vol')}renderSaves()}
 function delSave(id){try{localStorage.removeItem(DK(id))}catch(e){}setIdx(idx().filter(x=>x.id!==id));renderSaves();toast('Spel gewist')}
 function initPark(){rebuild();floodReach();ST=[];for(const k in CREW)for(let i=0;i<crewN(k);i++)spawnStaff(k);updCrew();showCat(cat);centerCam();snd.rain(S.wx.t==='regen');updHeader()}
@@ -843,14 +910,14 @@ async function importCode(code){code=code.trim().replace(/\s/g,'');const tag=cod
 function bars(rows){return rows.map(([l,v,c])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div></div>`).join('')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function live(){if(!sel)return;const el=sheet.querySelector('.live');if(!el)return;
-  if(sel.b){const b=sel.b,d=T[b.type],rs=RS(b);const pv=$('pv');if(pv)pv.textContent=fmt(b.price);
+  if(sel.b){const b=sel.b,d=T[b.type],rs=RS(b);const pv=$('pv');if(pv)pv.textContent=fmt(b.price);const tv=$('trv');if(tv)tv.textContent=b.trains||1;
     let h='';if(!b.ok&&!FREE.has(d.kind))h+=`<div class="warn">Niet bereikbaar: leg een pad vanaf de ingang tot naast ${b.cells?'het station':'dit gebouw'}.</div>`;
     if(b.broken)h+=`<div class="warn">Kapot! ${S.mech?'Een monteur is onderweg.':'Neem een monteur aan via het tabblad Team.'}</div>`;
     if(d.kind==='ride')h+=`<div class="row"><span>Status</span><b>${b.broken?'Kapot':b.run?'Draait':'Wacht op bezoekers'}</b></div><div class="row"><span>Betrouwbaarheid</span><b>${Math.round(b.rel)}%</b></div><div class="row"><span>Wachtrij</span><b>${b.queue.length}</b></div><div class="row"><span>Ritten totaal</span><b>${b.count}</b></div><div class="row"><span>Spanning · heftigheid</span><b>${rs.exc} · ${rs.int}/10</b></div>${b.st?`<div class="row"><span>Topsnelheid · lengte</span><b>${b.st.maxV} km/u · ${b.cells.length} stukken</b></div><div class="row"><span>Inversies · misselijkheid</span><b>${b.st.inv} · ${b.st.nau}</b></div>`:''}<div class="row"><span>Eerlijke prijs</span><b>tot ${fmt(Math.round((rs.exc/4.5*1.6+.5)*2)/2)}</b></div>`;
     if(d.kind==='shop')h+=`<div class="row"><span>Verkoopt</span><b>${d.item==='balloon'?'Ballonnen':'Petten, en paraplu’s bij regen'}</b></div>`;
     if(d.buy)h+=`<div class="row"><span>Inkoop per stuk</span><b>${fmt(d.buy)}</b></div>`;
     if(!FREE.has(d.kind)&&d.kind!=='atm'){const pr=b.inc-(b.spent||0);h+=`<div class="row"><span>Opbrengst totaal</span><b>${fmt(Math.round(b.inc))}</b></div><div class="row"><span>Winst totaal</span><b class="${pr<0?'ng':'pos'}">${eur0.format(pr)}</b></div>`}
-    h+=`<div class="row"><span>Kosten per dag</span><b>${fmt(Math.round((b.st?b.st.run:d.run)*25)/10)}</b></div>`;el.innerHTML=h}
+    h+=`<div class="row"><span>Kosten per dag</span><b>${fmt(Math.round((b.st?b.st.run+((b.trains||1)-1)*2:d.run)*25*DD().c)/10)}</b></div>`;el.innerHTML=h}
   else if(sel.g){const g=sel.g;const st={walk:g.leaving?'Op weg naar huis':'Loopt rond',queue:'In de rij',ride:'Zit in een attractie',sit:'Zit op een bankje',stall:'Koopt iets'}[g.state];
     el.innerHTML=`<div class="row"><span>Bezig</span><b>${st}</b></div><div class="row"><span>Geld</span><b>${fmt(Math.max(0,Math.round(g.money*2)/2))}</b></div>`+bars([['Blijheid',g.hap,'#2f9a4c'],['Honger',g.hun,'#e9962f'],['Dorst',g.thi,'#3fb6ea'],['Toilet',g.wc,'#8b6cd9'],['Energie',g.en,'#ffc531']])+'<ul class="thl"></ul>';
     const ul=el.querySelector('ul');for(const t of g.th){const li=document.createElement('li');li.textContent='“'+t+'”';ul.append(li)}}
@@ -866,17 +933,20 @@ function live(){if(!sel)return;const el=sheet.querySelector('.live');if(!el)retu
     el.innerHTML=`<div class="row"><span>Bezoekers in park</span><b>${G.length}</b></div><div class="row"><span>Gemiddelde blijheid</span><div class="bar"><i style="width:${avg}%;background:#2f9a4c"></i></div></div>`+
       (rows.length?'<div class="tlist">'+rows.map(([t,n])=>`<div class="trow"><b>${n}</b><span>“${esc(t)}”</span></div>`).join('')+'</div>':'<p class="help">Nog geen gedachten. Er moeten eerst bezoekers in je park zijn.</p>')}
   else if(sel.park){$('fv').textContent=fmt(S.fee)+(S.camp.free?' (gratis)':'');$('lv').textContent=eur0.format(S.loan);$('fwb').textContent=S.fwPend||fwT>0?(fwT>0?'Bezig!':'Wacht op donker'):'Start · € 800';
+    $('chl').innerHTML=`<p class="legend">${(S.ch||[]).length} van ${CHL.length} gehaald</p>`+CHL.map(([id,n,dsc,rw])=>{const d=(S.ch||[]).includes(id);return`<div class="row"><span>${d?'<b>✓ '+n+'</b>':n}<br><small>${dsc}</small></span><b class="${d?'pos':''}">${eur0.format(rw)}</b></div>`}).join('');
     $('awl').innerHTML=S.awards.length?S.awards.slice().reverse().map(a=>`<div class="row"><span>Seizoen ${a.y}</span><b>${a.list.length?esc(a.list.join(', ')):'geen'}</b></div>`).join(''):'<p class="help" style="margin:2px 0">Aan het eind van elk seizoen (oktober) worden prijzen uitgereikt, met € 2.500 per prijs.</p>';$('rv').textContent=S.res.lvl?eur0.format(RESB[S.res.lvl]):'Uit';$('musb').textContent=snd.pref.m?'Aan':'Uit';$('sfxb').textContent=snd.pref.s?'Aan':'Uit';
     {const rk=resCur(),rl=$('resl');if(rl)rl.innerHTML=rk?`<div class="row"><span>Nu bezig<br><small>daarna: ${RES.filter(k=>!S.res.done.includes(k)).slice(1,4).map(k=>T[k].name).join(', ')||'niets meer'}</small></span><b>${T[rk].name}</b></div><div class="bar" style="width:100%"><i style="width:${Math.min(100,S.res.pts/resNeed(rk)*100)}%;background:#17a2a2"></i></div>${S.res.lvl?'':'<p class="help">Onderzoek staat stil: zet het budget aan.</p>'}`:'<div class="row"><span>Alles is onderzocht</span></div>'}
     for(const k in CAMP){const bt=$('cb-'+k);if(bt){bt.textContent=S.camp[k]?'Nog '+S.camp[k]+' dagen':'Start · '+eur0.format(CAMP[k].cost);bt.classList.toggle('red',!!S.camp[k])}}
-    const gp=Math.min(100,G.length/2),rp=Math.min(100,rating/6);
-    el.innerHTML=`<div class="goal"><b>Doel vóór eind oktober, jaar 1</b><div class="row" style="border:0;padding:4px 0 0"><span>Bezoekers ${G.length} / 200</span></div><div class="bar"><i style="width:${gp}%;background:var(--red)"></i></div><div class="row" style="border:0;padding:4px 0 0"><span>Waardering ${rating} / 600</span></div><div class="bar"><i style="width:${rp}%;background:var(--yellow)"></i></div>${S.goal===1?'<p style="margin:6px 0 0"><b>Gehaald!</b></p>':''}</div>
+    el.innerHTML=`<div class="goal"><b>${SCN().name} · ${DD().name}</b><small style="display:block;opacity:.8">Doel: ${SCN().goal}</small>${goalParts().map(([l,c,m])=>`<div class="row" style="border:0;padding:4px 0 0"><span>${l} ${l==='Eigen vermogen'?eur0.format(c)+' / '+eur0.format(m):c+' / '+m}</span></div><div class="bar" style="width:100%"><i style="width:${clamp(c/m*100,0,100)}%;background:var(--red)"></i></div>`).join('')}${S.goal===1?'<p style="margin:6px 0 0"><b>Gehaald!</b></p>':S.goal===-1?'<p style="margin:6px 0 0">Niet op tijd gehaald</p>':''}</div>
     <div class="row"><span>Gisteren ontvangen</span><b>${eur0.format(S.yInc)}</b></div><div class="row"><span>Gisteren uitgegeven</span><b>${eur0.format(S.yCost)}</b></div><div class="row"><span>Bezoekers sinds opening</span><b>${S.total}</b></div>`}}
 sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
   const b=sel&&sel.b;
   if(a==='close')closeSheet();
   else if(a==='p-'&&b){b.price=Math.max(0,b.price-.5);live()}
   else if(a==='p+'&&b){b.price=Math.min(20,b.price+.5);live()}
+  else if(a==='tr+'&&b&&b.cells){const mx=Math.min(3,Math.floor(b.cells.length/6));if((b.trains||1)>=mx)return toast(mx<=1?'Deze baan is te kort voor meer treinen':'Maximaal '+mx+' treinen op deze baan');b.trains=(b.trains||1)+1;b.st.cap=12*b.trains;live()}
+  else if(a==='tr-'&&b&&b.cells){if((b.trains||1)>1){b.trains--;b.st.cap=12*b.trains;live()}}
+  else if(a.startsWith('col:')&&b){b.col=+a.slice(4)}
   else if(a==='demo'&&b){demolish(b);closeSheet()}
   else if(a==='f-'){S.fee=Math.max(0,S.fee-1);live()}
   else if(a==='f+'){S.fee=Math.min(60,S.fee+1);live()}
@@ -888,8 +958,13 @@ sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.datas
   else if(a==='l-'){if(!S.loan)return;if(S.money<5000)return toast('Niet genoeg geld om af te lossen');S.loan-=5000;S.money-=5000;toast('€ 5.000 afgelost');live()}
   else if(a.startsWith('c-')){const k=a.slice(2),c=CAMP[k];if(S.camp[k])return toast('Deze campagne loopt al');if(S.money<c.cost)return toast('Niet genoeg geld');spend('reclame',c.cost);S.camp[k]=c.days;toast(c.name+' gestart');live()}
   else if(a==='fw'){if(S.fwPend||fwT>0)return;if(S.money<800)return toast('Niet genoeg geld');spend('vuurwerk',800);if(darkness()>.6)startShow();else{S.fwPend=true;toast('Het vuurwerk begint zodra het donker is')}live()}
-  else if(a==='sv-new')newGame();
+  else if(a==='sv-new'){$('ngbox').innerHTML=ngHtml();$('ngbox').scrollIntoView({block:'nearest'})}
+  else if(a.startsWith('ng-sc:')){ngSc=a.slice(6);ngT=$('ngtut').checked;$('ngbox').innerHTML=ngHtml()}
+  else if(a.startsWith('ng-d:')){ngD=a.slice(5);ngT=$('ngtut').checked;$('ngbox').innerHTML=ngHtml()}
+  else if(a==='ng-x'){$('ngbox').innerHTML=''}
+  else if(a==='ng-go'){ngT=$('ngtut').checked;newGame()}
   else if(a==='sv-copy')saveCopy();
+  else if(a==='inst'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;renderInst()})}
   else if(a==='sv-now'){save();renderSaves();toast('Opgeslagen')}
   else if(a.startsWith('sv-load:'))loadSave(a.slice(8));
   else if(a.startsWith('sv-delyes:'))delSave(a.slice(10));
@@ -924,10 +999,10 @@ function place(type,tx,ty){const d=T[type],[ox,oy]=origin(type,tx,ty);
   S.blds.push(b);spend('bouw',d.cost);snd.cash();rebuild();floodReach();toast(b.name+' gebouwd'+(b.ok||FREE.has(d.kind)?'':' · leg nog een pad ernaast'))}
 function paint(tx,ty,tapped){if(!inb(tx,ty))return;const t=tile(tx,ty);
   if(tool==='path'){if(t.p||t.b>=0)return;if(S.money<10)return toast('Niet genoeg geld');t.p=1;t.t=0;spend('bouw',10);floodReach()}
-  else if(tool==='water'){if(t.p||t.b>=0||t.w||(tx===ENT.x&&ty>=N-2))return;if(S.money<40)return toast('Niet genoeg geld');t.w=1;t.t=0;spend('bouw',40)}
+  else if(tool==='water'){if(t.p||t.b>=0||t.w||(tx===ENT.x&&ty>=N-2))return;if(S.money<40)return toast('Niet genoeg geld');t.w=1;t.wd=1;t.t=0;spend('bouw',40)}
   else if(tool==='tree'){if(t.p||t.b>=0||t.t||t.w)return;if(S.money<15)return toast('Niet genoeg geld');t.t=1;spend('bouw',15)}
   else if(tool==='bulldoze'){if(t.b>=0){if(tapped)demolish(byId.get(t.b));return}
-    if(t.t){t.t=0;return}if(t.p&&!(tx===ENT.x&&ty===ENT.y)){t.p=0;t.l=0;t.lb=0;floodReach();return}if(t.w){t.w=0}}}
+    if(t.t){t.t=0;return}if(t.p&&!(tx===ENT.x&&ty===ENT.y)){t.p=0;t.l=0;t.lb=0;floodReach();return}if(t.w){t.w=0;t.wd=0}}}
 function bFree(x,y){if(!inb(x,y))return false;const t=tile(x,y);return (!t.p||t.w)&&!(t.p&&t.w)&&t.b<0&&!(x===ENT.x&&y>=N-2)&&!BUILD.cells.includes(y*N+x)}
 function canClose(){const c=BUILD.cells;return c.length>=6&&BUILD.hs[c.length-1]<=1}
 function buildCost(n){return n?400+100*(n-1):0}
@@ -987,10 +1062,30 @@ function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelR
 function centerCam(){cam.z=W<600?.85:1.15;const[wx,wy]=P(ENT.x+.5,N-6);cam.x=W/2-wx*cam.z;cam.y=H/2-wy*cam.z}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 
+/* ---------- uitleg ---------- */
+const TUT=[['Welkom in je pretpark! Leg eerst een pad: kies onderin Basis → Pad en sleep vanaf het bestaande pad over het gras.',()=>S.tiles.filter(t=>t.p).length>=S.tutP+3],
+  ['Mooi! Bouw nu een draaimolen direct naast een pad: tabblad Rustig → Draaimolen, en tik op het gras naast het pad.',()=>S.blds.some(b=>T[b.type].kind==='ride'&&b.ok)],
+  ['Bezoekers krijgen honger en moeten naar de wc. Zet een patatkraam (tabblad Kramen) en een toilet (Basis) naast een pad.',()=>S.blds.some(b=>T[b.type].kind==='food'&&b.ok)&&S.blds.some(b=>b.type==='toilet'&&b.ok)],
+  ['Afval maakt bezoekers ontevreden. Neem een schoonmaker aan in het tabblad Team.',()=>S.staff>0],
+  ['Tik bovenin op Park: daar staan je doel, de uitdagingen, de entreeprijs en het onderzoek.',()=>S.tutPark],
+  ['Klaar! Met ▶▶ gaat de tijd sneller. Het kaartje rechtsboven brengt je snel naar een plek. Veel plezier!',null]];
+function updTut(){const el=$('tut'),on=S.tut!=null&&S.tut>=0&&S.tut<TUT.length;el.hidden=!on;$('stage').classList.toggle('tuton',on);if(!on)return;
+  const st=TUT[S.tut];if(st[1]&&st[1]()){S.tut++;snd.fix();return updTut()}
+  $('tutt').textContent=st[0];$('tuts').textContent='Stap '+(S.tut+1)+' van '+TUT.length;$('tutx').textContent=st[1]?'Overslaan':'Begrepen'}
+$('tutx').onclick=()=>{S.tut=-1;updTut();save()};
+/* ---------- kaartje ---------- */
+const mini=$('mini'),mc=mini.getContext('2d'),MW=112,MH=60,MS2=MW/(N*64);
+function drawMini(){const r=2;if(mini.width!==MW*r){mini.width=MW*r;mini.height=MH*r}mc.setTransform(r,0,0,r,0,0);mc.clearRect(0,0,MW,MH);mc.save();mc.translate(MW/2,(MH-N*32*MS2)/2);mc.scale(MS2,MS2);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);let col;if(t.b>=0){const b=byId.get(t.b),k=b&&T[b.type].kind;col=b&&b.cells?'#17b3b3':k==='ride'?'#e23b2e':FREE.has(k)?'#8a8f96':'#ffc531'}else col=t.w&&!t.p?'#3d9be0':t.p?'#f1e2bd':t.t?(S.sc==='woestijn'?'#4f8f3a':'#2c6b2e'):t.g?'#e0cb90':'#5fb045';
+    mc.fillStyle=col;mc.beginPath();const a=P(x,y),b2=P(x+1,y),c=P(x+1,y+1),d=P(x,y+1);mc.moveTo(a[0],a[1]);mc.lineTo(b2[0],b2[1]);mc.lineTo(c[0],c[1]);mc.lineTo(d[0],d[1]);mc.closePath();mc.fill()}
+  mc.strokeStyle='#fff';mc.lineWidth=1.5/MS2;mc.strokeRect(-cam.x/cam.z,-cam.y/cam.z,W/cam.z,H/cam.z);mc.restore()}
+mini.addEventListener('pointerdown',e=>{e.stopPropagation();const r=mini.getBoundingClientRect(),mx=(e.clientX-r.left)*MW/r.width,my=(e.clientY-r.top)*MH/r.height,X=(mx-MW/2)/MS2,Y=(my-(MH-N*32*MS2)/2)/MS2;cam.x=W/2-X*cam.z;cam.y=H/2-Y*cam.z;drawMini()});
+
 /* ---------- start ---------- */
+if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!load())fresh();
 resize();buildTools();initPark();
-setInterval(()=>{updHeader();live()},400);
+setInterval(()=>{updHeader();live();updTut();drawMini()},400);
 if(document.fonts)document.fonts.ready.then(()=>document.querySelectorAll('#tools button[data-tool]').forEach(b=>iconFor(b.dataset.tool,b.querySelector('canvas'))));
 let last=performance.now();
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;realT+=dt;updFX(dt);if(S.fwPend&&darkness()>.6&&speed)startShow();if(speed)step(dt*speed);draw();requestAnimationFrame(loop)}
