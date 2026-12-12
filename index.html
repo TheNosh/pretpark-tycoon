@@ -111,7 +111,14 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 #bar{background:var(--panel);border-top:3px solid var(--yellow);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
 #cats{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
 #cats::-webkit-scrollbar{display:none}
-#cats button{flex:1 0 auto;border:0;border-radius:999px;min-height:36px;padding:0 8px;background:none;font-weight:600;font-size:13.5px;white-space:nowrap}
+#cats button{flex:1 0 auto;border:0;border-radius:999px;min-height:36px;padding:0 6px;background:none;font-weight:600;font-size:13px;white-space:nowrap}
+.crew{flex:1 1 0;min-width:150px;display:grid;grid-template-columns:34px 1fr;align-items:center;gap:2px 6px;background:var(--soft);border-radius:14px;padding:6px 8px}
+#tools .crew canvas{width:34px;height:40px}
+.crew b{display:block;font-size:14.5px;line-height:1.1}
+.crew small{display:block;font-size:11.5px;opacity:.75;line-height:1.25}
+.crew .n{font-size:20px;font-weight:700;color:var(--red);min-width:28px;text-align:center}
+.crew .st{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.crew .st button{flex:1;height:36px;border-radius:10px;border:0;background:var(--panel);font-size:22px;font-weight:600;max-width:64px}
 #cats button.on{background:var(--red);color:#fff}
 #tools{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
 #tools button{flex:1 1 0;min-width:78px;max-width:120px;border:2px solid transparent;border-radius:14px;background:var(--soft);padding:4px 2px 5px;display:grid;justify-items:center;gap:1px}
@@ -149,7 +156,12 @@ const T={
  tree:{name:'Boom',cost:15,top:50},
  bulldoze:{name:'Slopen',cost:0},
 };
-const CATS=[['Basis',['look','path','bulldoze','tree']],['Rustig',['carousel','wheel','golf','ghost']],['Spannend',['bumper','swing','drop','coaster']],['Kraampjes',['fries','ice','drink','toilet']],['Decor',['bin','bench','fountain','flowers']]];
+const CATS=[['Basis',['look','path','bulldoze','tree']],['Rustig',['carousel','wheel','golf','ghost']],['Spannend',['bumper','swing','drop','coaster']],['Kramen',['fries','ice','drink','toilet']],['Decor',['bin','bench','fountain','flowers']],['Personeel',[]]]
+const CREW={clean:{name:'Schoonmakers',cost:300,wage:12,job:'ruimen afval op',shirt:'#2f9a4c'},mech:{name:'Monteurs',cost:400,wage:15,job:'repareren attracties',shirt:'#f08a1e'}};
+const crewN=k=>k==='clean'?S.staff:S.mech;
+function hire(k){const c=CREW[k];if(S.money<c.cost)return toast('Niet genoeg geld');S.money-=c.cost;if(k==='clean')S.staff++;else S.mech++;spawnStaff(k);toast((k==='clean'?'Schoonmaker':'Monteur')+' aangenomen');updCrew();live()}
+function fire(k){if(!crewN(k))return;if(k==='clean')S.staff--;else S.mech--;fireStaff(k);updCrew();live()}
+function updCrew(){for(const k in CREW){const el=document.getElementById('cn-'+k);if(el)el.textContent=crewN(k)}};
 const TOOLS=CATS.flatMap(c=>c[1]);let cat=0;
 const PAINT=new Set(['path','tree','bulldoze']);
 const KIND={ride:'Attractie',food:'Eetkraam',drink:'Drinkkraam',toilet:'Voorziening',bin:'Inrichting',bench:'Inrichting',deco:'Decoratie'};
@@ -536,11 +548,16 @@ function iconFor(type,cnv){const c=cnv.getContext('2d'),r=2;cnv.width=60*r;cnv.h
   c.translate(30,42-s*(w+h)*16);c.scale(s,s);DRAW[type](c,{x:0,y:0,anim:1.3,run:false,timer:0,type})}
 function buildTools(){const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.dataset.cat=i;b.setAttribute('role','tab');cs.append(b)});showCat(cat)}
 function showCat(i){cat=i;document.querySelectorAll('#cats button').forEach(b=>{const on=+b.dataset.cat===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-  const nav=$('tools');nav.innerHTML='';for(const k of CATS[i][1]){const b=document.createElement('button');b.dataset.tool=k;b.classList.toggle('on',k===tool);const cn=document.createElement('canvas');const sp=document.createElement('span');sp.textContent=T[k].name;const sm=document.createElement('small');sm.textContent=T[k].cost?fmt(T[k].cost):k==='look'?'tik & schuif':k==='bulldoze'?'tik of sleep':'\u00a0';b.append(cn,sp,sm);nav.append(b);iconFor(k,cn)}}
+  const nav=$('tools');nav.innerHTML='';
+  if(CATS[i][0]==='Personeel'){for(const[k,c]of Object.entries(CREW)){const d=document.createElement('div');d.className='crew';
+      d.innerHTML=`<canvas></canvas><div><b>${c.name}</b><small>${eur0.format(c.cost)} + ${eur0.format(c.wage)}/dag</small></div><div class="st"><button data-crew="${k}" data-d="-1" aria-label="Ontslaan">−</button><span class="n" id="cn-${k}"></span><button data-crew="${k}" data-d="1" aria-label="Aannemen">+</button></div>`;
+      nav.append(d);const cn=d.querySelector('canvas'),cx=cn.getContext('2d');cn.width=68;cn.height=80;cx.setTransform(3,0,0,3,34,74);dPerson(cx,0,0,c.shirt,'#25303f','#e8b88f',0,false,k==='mech'?'mech':'clean');}
+    updCrew();return}
+  for(const k of CATS[i][1]){const b=document.createElement('button');b.dataset.tool=k;b.classList.toggle('on',k===tool);const cn=document.createElement('canvas');const sp=document.createElement('span');sp.textContent=T[k].name;const sm=document.createElement('small');sm.textContent=T[k].cost?fmt(T[k].cost):k==='look'?'tik & schuif':k==='bulldoze'?'tik of sleep':'\u00a0';b.append(cn,sp,sm);nav.append(b);iconFor(k,cn)}}
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showCat(+b.dataset.cat)});
 function selTool(k){tool=k;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.tool===k));hover=null;
   if(k==='path')toast('Tik of sleep om pad te leggen · schuif met twee vingers');else if(k==='bulldoze')toast('Tik op iets om het te slopen');else if(T[k].w)toast('Tik waar '+T[k].name.toLowerCase()+' moet komen, naast een pad')}
-$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selTool(b.dataset.tool)});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.crew){+b.dataset.d>0?hire(b.dataset.crew):fire(b.dataset.crew);return}selTool(b.dataset.tool)});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.sp;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))});
 
 function updHeader(){const m=$('sMoney');m.textContent=eur0.format(S.money);m.classList.toggle('neg',S.money<0);$('sGuests').textContent=G.length+' bezoekers';$('sRate').textContent='★ '+rating;$('sDate').textContent=S.day+' '+MONTHS[S.month]+' · jaar '+S.year}
@@ -593,16 +610,16 @@ sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.datas
   else if(a==='demo'&&b){demolish(b);closeSheet()}
   else if(a==='f-'){S.fee=Math.max(0,S.fee-1);live()}
   else if(a==='f+'){S.fee=Math.min(60,S.fee+1);live()}
-  else if(a==='s+'){if(S.money<300)return toast('Niet genoeg geld');S.money-=300;S.staff++;spawnStaff('clean');live()}
-  else if(a==='s-'){if(S.staff>0){S.staff--;fireStaff('clean');live()}}
-  else if(a==='m+'){if(S.money<400)return toast('Niet genoeg geld');S.money-=400;S.mech++;spawnStaff('mech');live()}
-  else if(a==='m-'){if(S.mech>0){S.mech--;fireStaff('mech');live()}}
+  else if(a==='s+')hire('clean');
+  else if(a==='s-')fire('clean');
+  else if(a==='m+')hire('mech');
+  else if(a==='m-')fire('mech');
   else if(a==='l+'){if(S.loan>=30000)return toast('Je mag niet meer lenen');S.loan+=5000;S.money+=5000;toast('€ 5.000 geleend');live()}
   else if(a==='l-'){if(!S.loan)return;if(S.money<5000)return toast('Niet genoeg geld om af te lossen');S.loan-=5000;S.money-=5000;toast('€ 5.000 afgelost');live()}
   else if(a.startsWith('c-')){const k=a.slice(2),c=CAMP[k];if(S.camp[k])return toast('Deze campagne loopt al');if(S.money<c.cost)return toast('Niet genoeg geld');S.money-=c.cost;S.camp[k]=c.days;toast(c.name+' gestart');live()}
   else if(a==='new'){$('nw').innerHTML='<span style="align-self:center">Alles wissen?</span><button class="btn red" data-act="yes">Ja, opnieuw</button><button class="btn" data-act="no">Nee</button>'}
   else if(a==='no'){$('nw').innerHTML='<button class="btn" data-act="new">Nieuw park beginnen</button>'}
-  else if(a==='yes'){G=[];ST=[];fresh();rebuild();floodReach();save();closeSheet();centerCam();toast('Nieuw park, veel succes!')}
+  else if(a==='yes'){G=[];ST=[];fresh();updCrew();rebuild();floodReach();save();closeSheet();centerCam();toast('Nieuw park, veel succes!')}
 });
 $('parkBtn').onclick=()=>sel&&sel.park?closeSheet():openPark();
 $('thBtn').onclick=()=>sel&&sel.th?closeSheet():openThoughts();
@@ -664,7 +681,7 @@ rebuild();floodReach();resize();centerCam();buildTools();
 for(let i=0;i<S.staff;i++)spawnStaff('clean');for(let i=0;i<S.mech;i++)spawnStaff('mech');
 updHeader();
 setInterval(()=>{updHeader();live()},400);
-if(document.fonts)document.fonts.ready.then(()=>document.querySelectorAll('#tools button').forEach(b=>iconFor(b.dataset.tool,b.querySelector('canvas'))));
+if(document.fonts)document.fonts.ready.then(()=>document.querySelectorAll('#tools button[data-tool]').forEach(b=>iconFor(b.dataset.tool,b.querySelector('canvas'))));
 let last=performance.now();
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;realT+=dt;if(speed)step(dt*speed);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
