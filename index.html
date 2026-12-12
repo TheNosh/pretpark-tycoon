@@ -108,14 +108,19 @@ header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;white-space:n
 </div>
 
 <style>
-#tools{display:flex;gap:6px;overflow-x:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:3px solid var(--yellow);scroll-snap-type:x proximity;scrollbar-width:thin}
-#tools button{flex:none;scroll-snap-align:start;width:86px;border:2px solid transparent;border-radius:14px;background:var(--soft);padding:4px 2px 5px;display:grid;justify-items:center;gap:1px}
+#bar{background:var(--panel);border-top:3px solid var(--yellow);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+#cats{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
+#cats::-webkit-scrollbar{display:none}
+#cats button{flex:1 0 auto;border:0;border-radius:999px;min-height:36px;padding:0 8px;background:none;font-weight:600;font-size:13.5px;white-space:nowrap}
+#cats button.on{background:var(--red);color:#fff}
+#tools{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+#tools button{flex:1 1 0;min-width:78px;max-width:120px;border:2px solid transparent;border-radius:14px;background:var(--soft);padding:4px 2px 5px;display:grid;justify-items:center;gap:1px}
 #tools button.on{border-color:var(--red);background:light-dark(#fff,#3a2f27)}
 #tools canvas{width:60px;height:44px}
 #tools span{font-size:12.5px;font-weight:600;line-height:1.1;white-space:nowrap}
 #tools small{font-size:11.5px;opacity:.7}
 </style>
-<nav id="tools" aria-label="Bouwen"></nav>
+<nav id="bar" aria-label="Bouwen"><div id="cats" role="tablist"></div><div id="tools"></div></nav>
 </div>
 
 <script>
@@ -144,7 +149,8 @@ const T={
  tree:{name:'Boom',cost:15,top:50},
  bulldoze:{name:'Slopen',cost:0},
 };
-const TOOLS=['look','path','carousel','wheel','ghost','bumper','golf','swing','drop','coaster','fries','ice','drink','toilet','bin','bench','fountain','flowers','tree','bulldoze'];
+const CATS=[['Basis',['look','path','bulldoze','tree']],['Rustig',['carousel','wheel','golf','ghost']],['Spannend',['bumper','swing','drop','coaster']],['Kraampjes',['fries','ice','drink','toilet']],['Decor',['bin','bench','fountain','flowers']]];
+const TOOLS=CATS.flatMap(c=>c[1]);let cat=0;
 const PAINT=new Set(['path','tree','bulldoze']);
 const KIND={ride:'Attractie',food:'Eetkraam',drink:'Drinkkraam',toilet:'Voorziening',bin:'Inrichting',bench:'Inrichting',deco:'Decoratie'};
 const FREE=new Set(['bin','bench','deco']);
@@ -528,7 +534,10 @@ function iconFor(type,cnv){const c=cnv.getContext('2d'),r=2;cnv.width=60*r;cnv.h
   if(type==='tree'){c.translate(30,40);c.scale(.8,.8);c.translate(0,-32);dTree(c,0,0);return}
   const w=d.w,h=d.h,width=(w+h)*32,height=(w+h)*16+d.top,s=Math.min(56/width,40/height,.9);
   c.translate(30,42-s*(w+h)*16);c.scale(s,s);DRAW[type](c,{x:0,y:0,anim:1.3,run:false,timer:0,type})}
-function buildTools(){const nav=$('tools');nav.innerHTML='';for(const k of TOOLS){const b=document.createElement('button');b.dataset.tool=k;const cn=document.createElement('canvas');const sp=document.createElement('span');sp.textContent=T[k].name;const sm=document.createElement('small');sm.textContent=T[k].cost?fmt(T[k].cost):k==='look'?'tik & schuif':k==='bulldoze'?'tik of sleep':' ';b.append(cn,sp,sm);nav.append(b);iconFor(k,cn)}selTool('look')}
+function buildTools(){const cs=$('cats');cs.innerHTML='';CATS.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.dataset.cat=i;b.setAttribute('role','tab');cs.append(b)});showCat(cat)}
+function showCat(i){cat=i;document.querySelectorAll('#cats button').forEach(b=>{const on=+b.dataset.cat===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  const nav=$('tools');nav.innerHTML='';for(const k of CATS[i][1]){const b=document.createElement('button');b.dataset.tool=k;b.classList.toggle('on',k===tool);const cn=document.createElement('canvas');const sp=document.createElement('span');sp.textContent=T[k].name;const sm=document.createElement('small');sm.textContent=T[k].cost?fmt(T[k].cost):k==='look'?'tik & schuif':k==='bulldoze'?'tik of sleep':'\u00a0';b.append(cn,sp,sm);nav.append(b);iconFor(k,cn)}}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showCat(+b.dataset.cat)});
 function selTool(k){tool=k;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.tool===k));hover=null;
   if(k==='path')toast('Tik of sleep om pad te leggen · schuif met twee vingers');else if(k==='bulldoze')toast('Tik op iets om het te slopen');else if(T[k].w)toast('Tik waar '+T[k].name.toLowerCase()+' moet komen, naast een pad')}
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selTool(b.dataset.tool)});
